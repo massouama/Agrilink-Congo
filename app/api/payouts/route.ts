@@ -26,8 +26,17 @@ export async function GET(req: NextRequest) {
     ...(status ? { status } : {}),
   };
 
+  const db = prisma as any;
+  if (!db.transporterPayout) {
+    return NextResponse.json({
+      payouts: [],
+      pagination: { page, limit, total: 0, totalPages: 0 },
+      summary: { totalAmount: 0, pendingAmount: 0, paidAmount: 0 },
+    });
+  }
+
   const [payouts, total, aggregate] = await Promise.all([
-    prisma.transporterPayout.findMany({
+    db.transporterPayout.findMany({
       where,
       include: {
         transporter: { select: { id: true, name: true, email: true, phone: true } },
@@ -43,19 +52,16 @@ export async function GET(req: NextRequest) {
       skip: (page - 1) * limit,
       take: limit,
     }),
-    prisma.transporterPayout.count({ where }),
-    prisma.transporterPayout.aggregate({
-      where,
-      _sum: { amount: true },
-    }),
+    db.transporterPayout.count({ where }),
+    db.transporterPayout.aggregate({ where, _sum: { amount: true } }),
   ]);
 
   const pendingWhere = { ...where, status: PayoutStatus.PENDING };
   const paidWhere = { ...where, status: PayoutStatus.PAID };
 
   const [pendingTotal, paidTotal] = await Promise.all([
-    prisma.transporterPayout.aggregate({ where: pendingWhere, _sum: { amount: true } }),
-    prisma.transporterPayout.aggregate({ where: paidWhere, _sum: { amount: true } }),
+    db.transporterPayout.aggregate({ where: pendingWhere, _sum: { amount: true } }),
+    db.transporterPayout.aggregate({ where: paidWhere, _sum: { amount: true } }),
   ]);
 
   return NextResponse.json({

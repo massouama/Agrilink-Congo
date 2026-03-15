@@ -25,7 +25,12 @@ export async function PATCH(
     return NextResponse.json({ error: "Réservé aux administrateurs" }, { status: 403 });
   }
 
-  const payout = await prisma.transporterPayout.findUnique({
+  const db = prisma as any;
+  if (!db.transporterPayout) {
+    return NextResponse.json({ error: "Fonctionnalité non disponible (migration requise)" }, { status: 503 });
+  }
+
+  const payout = await db.transporterPayout.findUnique({
     where: { id: params.id },
   });
 
@@ -41,7 +46,7 @@ export async function PATCH(
 
   const { status, paymentMethod, reference, notes } = parsed.data;
 
-  const updated = await prisma.transporterPayout.update({
+  const updated = await db.transporterPayout.update({
     where: { id: params.id },
     data: {
       status: status as PayoutStatus,
@@ -69,7 +74,12 @@ export async function GET(
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
-  const payout = await prisma.transporterPayout.findUnique({
+  const db2 = prisma as any;
+  if (!db2.transporterPayout) {
+    return NextResponse.json({ error: "Fonctionnalité non disponible (migration requise)" }, { status: 503 });
+  }
+
+  const payout = await db2.transporterPayout.findUnique({
     where: { id: params.id },
     include: {
       transporter: { select: { id: true, name: true, email: true, phone: true } },

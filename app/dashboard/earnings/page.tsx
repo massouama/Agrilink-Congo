@@ -37,26 +37,34 @@ export default async function EarningsPage() {
   const transporterFilter =
     session.user.role === "TRANSPORTER" ? { transporterId: session.user.id } : {};
 
-  const [payouts, summary] = await Promise.all([
-    prisma.transporterPayout.findMany({
-      where: transporterFilter,
-      include: {
-        transporter: { select: { name: true } },
-        delivery: {
-          select: {
-            deliveredAt: true,
-            order: { select: { orderNumber: true } },
+  const db = prisma as any;
+  let payouts: any[] = [];
+  let totalSum = 0;
+
+  if (db.transporterPayout) {
+    const [p, summary] = await Promise.all([
+      db.transporterPayout.findMany({
+        where: transporterFilter,
+        include: {
+          transporter: { select: { name: true } },
+          delivery: {
+            select: {
+              deliveredAt: true,
+              order: { select: { orderNumber: true } },
+            },
           },
         },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    }),
-    prisma.transporterPayout.aggregate({
-      where: transporterFilter,
-      _sum: { amount: true },
-    }),
-  ]);
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      }),
+      db.transporterPayout.aggregate({
+        where: transporterFilter,
+        _sum: { amount: true },
+      }),
+    ]);
+    payouts = p;
+    totalSum = Number(summary._sum.amount ?? 0);
+  }
 
   const pendingSum = payouts
     .filter((p) => p.status === PayoutStatus.PENDING || p.status === PayoutStatus.PROCESSING)
@@ -65,8 +73,6 @@ export default async function EarningsPage() {
   const paidSum = payouts
     .filter((p) => p.status === PayoutStatus.PAID)
     .reduce((acc, p) => acc + Number(p.amount), 0);
-
-  const totalSum = Number(summary._sum.amount ?? 0);
 
   return (
     <div className="space-y-6">

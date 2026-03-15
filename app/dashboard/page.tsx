@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 async function TransporterDashboard({ userId }: { userId: string }) {
   const deliveryFilter = { transporterId: userId };
 
-  const [active, delivered, failed, todayDeliveries, urgentDeliveries, earningsSummary] = await Promise.all([
+  const [active, delivered, failed, todayDeliveries, urgentDeliveries] = await Promise.all([
     prisma.delivery.count({
       where: {
         ...deliveryFilter,
@@ -56,16 +56,23 @@ async function TransporterDashboard({ userId }: { userId: string }) {
       orderBy: { createdAt: "asc" },
       take: 3,
     }),
-    prisma.transporterPayout.aggregate({
-      where: { transporterId: userId },
-      _sum: { amount: true },
-    }),
   ]);
 
-  const pendingEarnings = await prisma.transporterPayout.aggregate({
-    where: { transporterId: userId, status: { in: [PayoutStatus.PENDING, PayoutStatus.PROCESSING] } },
-    _sum: { amount: true },
-  });
+  // TransporterPayout queries — guarded until migration is applied
+  const db = prisma as any;
+  let totalEarnings = 0;
+  let pendingEarningsAmount = 0;
+  if (db.transporterPayout) {
+    const [earningsSummary, pendingEarnings] = await Promise.all([
+      db.transporterPayout.aggregate({ where: { transporterId: userId }, _sum: { amount: true } }),
+      db.transporterPayout.aggregate({
+        where: { transporterId: userId, status: { in: ["PENDING", "PROCESSING"] } },
+        _sum: { amount: true },
+      }),
+    ]);
+    totalEarnings = Number(earningsSummary._sum.amount ?? 0);
+    pendingEarningsAmount = Number(pendingEarnings._sum.amount ?? 0);
+  }
 
   const STATUS_LABEL: Record<string, string> = {
     ASSIGNED: "Nouvelle mission",
@@ -125,14 +132,14 @@ async function TransporterDashboard({ userId }: { userId: string }) {
               </div>
             </div>
             <p className="text-xl font-extrabold text-gray-900">
-              {formatCurrency(Number(earningsSummary._sum.amount ?? 0))}
+              {formatCurrency(totalEarnings)}
             </p>
             <Link href="/dashboard/earnings" className="text-xs text-green-600 hover:underline mt-1 block">
               Voir mes gains →
             </Link>
           </CardContent>
         </Card>
-        <Card className={Number(pendingEarnings._sum.amount ?? 0) > 0 ? "border-yellow-200" : ""}>
+        <Card className={pendingEarningsAmount > 0 ? "border-yellow-200" : ""}>
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">À recevoir</p>
@@ -141,7 +148,7 @@ async function TransporterDashboard({ userId }: { userId: string }) {
               </div>
             </div>
             <p className="text-xl font-extrabold text-gray-900">
-              {formatCurrency(Number(pendingEarnings._sum.amount ?? 0))}
+              {formatCurrency(pendingEarningsAmount)}
             </p>
             <p className="text-xs text-gray-400 mt-1">en attente de virement</p>
           </CardContent>
