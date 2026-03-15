@@ -20,6 +20,53 @@ import {
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 
+// Maps a product name to a relevant emoji + gradient for visual display
+function getProductVisual(name: string): { emoji: string; from: string; to: string } {
+  const n = name.toLowerCase();
+  if (n.includes("manioc") || n.includes("cassave") || n.includes("tapioca"))
+    return { emoji: "🌿", from: "from-lime-100", to: "to-green-200" };
+  if (n.includes("banane") || n.includes("plantain"))
+    return { emoji: "🍌", from: "from-yellow-100", to: "to-amber-200" };
+  if (n.includes("tomate"))
+    return { emoji: "🍅", from: "from-red-100", to: "to-rose-200" };
+  if (n.includes("maïs") || n.includes("mais") || n.includes("corn"))
+    return { emoji: "🌽", from: "from-yellow-100", to: "to-orange-200" };
+  if (n.includes("poisson") || n.includes("tilapia") || n.includes("capitaine") || n.includes("sardine"))
+    return { emoji: "🐟", from: "from-blue-100", to: "to-cyan-200" };
+  if (n.includes("poulet") || n.includes("volaille") || n.includes("dindon"))
+    return { emoji: "🐓", from: "from-amber-100", to: "to-orange-200" };
+  if (n.includes("bœuf") || n.includes("viande") || n.includes("mouton") || n.includes("chèvre"))
+    return { emoji: "🥩", from: "from-red-100", to: "to-orange-100" };
+  if (n.includes("arachide") || n.includes("cacahuète"))
+    return { emoji: "🥜", from: "from-amber-100", to: "to-yellow-200" };
+  if (n.includes("igname") || n.includes("patate") || n.includes("pomme de terre"))
+    return { emoji: "🥔", from: "from-orange-100", to: "to-amber-200" };
+  if (n.includes("oignon") || n.includes("ail"))
+    return { emoji: "🧅", from: "from-purple-50", to: "to-pink-100" };
+  if (n.includes("piment") || n.includes("poivron"))
+    return { emoji: "🌶️", from: "from-red-100", to: "to-red-200" };
+  if (n.includes("avocat"))
+    return { emoji: "🥑", from: "from-green-100", to: "to-emerald-200" };
+  if (n.includes("mangue"))
+    return { emoji: "🥭", from: "from-orange-100", to: "to-yellow-200" };
+  if (n.includes("ananas"))
+    return { emoji: "🍍", from: "from-yellow-100", to: "to-green-100" };
+  if (n.includes("café"))
+    return { emoji: "☕", from: "from-amber-200", to: "to-stone-300" };
+  if (n.includes("cacao") || n.includes("chocolat"))
+    return { emoji: "🍫", from: "from-amber-200", to: "to-orange-300" };
+  if (n.includes("haricot") || n.includes("niébé"))
+    return { emoji: "🫘", from: "from-green-100", to: "to-teal-100" };
+  if (n.includes("feuille") || n.includes("légume"))
+    return { emoji: "🥬", from: "from-green-100", to: "to-emerald-100" };
+  if (n.includes("huile") || n.includes("palme"))
+    return { emoji: "🫙", from: "from-amber-100", to: "to-yellow-200" };
+  if (n.includes("riz"))
+    return { emoji: "🍚", from: "from-stone-50", to: "to-gray-100" };
+  // default
+  return { emoji: "🌾", from: "from-green-50", to: "to-emerald-100" };
+}
+
 export default async function LandingPage() {
   const [products, productCount, producerCount, orderCount] = await Promise.all([
     prisma.product.findMany({
@@ -336,18 +383,30 @@ export default async function LandingPage() {
                   key={product.id}
                   className="bg-white rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all overflow-hidden group"
                 >
-                  {/* Image placeholder */}
-                  <div className="h-44 bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center">
-                    {product.imageUrl ? (
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="text-5xl">🌿</div>
-                    )}
-                  </div>
+                  {/* Product visual */}
+                  {(() => {
+                    const visual = getProductVisual(product.name);
+                    return (
+                      <div className={`h-44 bg-gradient-to-br ${visual.from} ${visual.to} flex items-center justify-center relative overflow-hidden`}>
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <>
+                            {/* Decorative background circle */}
+                            <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/20 rounded-full" />
+                            <div className="absolute -top-3 -left-3 w-16 h-16 bg-white/20 rounded-full" />
+                            <span className="text-6xl drop-shadow-sm group-hover:scale-110 transition-transform duration-300 relative z-10">
+                              {visual.emoji}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <h3 className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">
@@ -445,19 +504,25 @@ export default async function LandingPage() {
                 icon: <Truck className="w-6 h-6" />,
               },
             ].map((item, i) => (
-              <div key={item.step} className="relative">
+              <div key={item.step} className="relative group/step">
                 {i < 3 && (
                   <div className="hidden lg:block absolute top-8 left-full w-full h-0.5 bg-green-500 z-0 -translate-x-6" />
                 )}
-                <div className="relative bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 z-10">
+                <div className="relative bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 z-10 transition-all duration-300 group-hover/step:bg-white/20 group-hover/step:border-white/50 group-hover/step:-translate-y-2 group-hover/step:shadow-2xl group-hover/step:shadow-green-900/30 cursor-default">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-4xl font-extrabold text-green-300/60">{item.step}</span>
-                    <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-white">
+                    <span className="text-4xl font-extrabold text-green-300/60 transition-colors group-hover/step:text-green-200/80">
+                      {item.step}
+                    </span>
+                    <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-white transition-all duration-300 group-hover/step:bg-white group-hover/step:text-green-700 group-hover/step:scale-110">
                       {item.icon}
                     </div>
                   </div>
-                  <h3 className="font-bold text-white mb-2">{item.title}</h3>
-                  <p className="text-green-200 text-sm leading-relaxed">{item.desc}</p>
+                  <h3 className="font-bold text-white mb-2 transition-colors group-hover/step:text-green-100">
+                    {item.title}
+                  </h3>
+                  <p className="text-green-200 text-sm leading-relaxed transition-colors group-hover/step:text-green-100">
+                    {item.desc}
+                  </p>
                 </div>
               </div>
             ))}

@@ -5,6 +5,32 @@ import { MapPin, Package, ArrowRight, Search } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { Metadata } from "next";
 
+function getProductVisual(name: string): { emoji: string; from: string; to: string } {
+  const n = name.toLowerCase();
+  if (n.includes("manioc") || n.includes("cassave")) return { emoji: "🌿", from: "from-lime-100", to: "to-green-200" };
+  if (n.includes("banane") || n.includes("plantain")) return { emoji: "🍌", from: "from-yellow-100", to: "to-amber-200" };
+  if (n.includes("tomate")) return { emoji: "🍅", from: "from-red-100", to: "to-rose-200" };
+  if (n.includes("maïs") || n.includes("mais")) return { emoji: "🌽", from: "from-yellow-100", to: "to-orange-200" };
+  if (n.includes("poisson") || n.includes("tilapia") || n.includes("capitaine") || n.includes("sardine"))
+    return { emoji: "🐟", from: "from-blue-100", to: "to-cyan-200" };
+  if (n.includes("poulet") || n.includes("volaille")) return { emoji: "🐓", from: "from-amber-100", to: "to-orange-200" };
+  if (n.includes("bœuf") || n.includes("viande") || n.includes("mouton")) return { emoji: "🥩", from: "from-red-100", to: "to-orange-100" };
+  if (n.includes("arachide") || n.includes("cacahuète")) return { emoji: "🥜", from: "from-amber-100", to: "to-yellow-200" };
+  if (n.includes("igname") || n.includes("patate")) return { emoji: "🥔", from: "from-orange-100", to: "to-amber-200" };
+  if (n.includes("oignon") || n.includes("ail")) return { emoji: "🧅", from: "from-purple-50", to: "to-pink-100" };
+  if (n.includes("piment") || n.includes("poivron")) return { emoji: "🌶️", from: "from-red-100", to: "to-red-200" };
+  if (n.includes("avocat")) return { emoji: "🥑", from: "from-green-100", to: "to-emerald-200" };
+  if (n.includes("mangue")) return { emoji: "🥭", from: "from-orange-100", to: "to-yellow-200" };
+  if (n.includes("ananas")) return { emoji: "🍍", from: "from-yellow-100", to: "to-green-100" };
+  if (n.includes("café")) return { emoji: "☕", from: "from-amber-200", to: "to-stone-300" };
+  if (n.includes("cacao") || n.includes("chocolat")) return { emoji: "🍫", from: "from-amber-200", to: "to-orange-300" };
+  if (n.includes("haricot") || n.includes("niébé")) return { emoji: "🫘", from: "from-green-100", to: "to-teal-100" };
+  if (n.includes("feuille") || n.includes("légume")) return { emoji: "🥬", from: "from-green-100", to: "to-emerald-100" };
+  if (n.includes("huile") || n.includes("palme")) return { emoji: "🫙", from: "from-amber-100", to: "to-yellow-200" };
+  if (n.includes("riz")) return { emoji: "🍚", from: "from-stone-50", to: "to-gray-100" };
+  return { emoji: "🌾", from: "from-green-50", to: "to-emerald-100" };
+}
+
 export const metadata: Metadata = {
   title: "Produits disponibles — Agrilink Congo",
   description: "Parcourez les produits agricoles disponibles sur Agrilink Congo",
@@ -140,18 +166,29 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                 key={product.id}
                 className="bg-white rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-md transition-all overflow-hidden group"
               >
-                {/* Image */}
-                <div className="h-40 bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center overflow-hidden">
-                  {product.imageUrl ? (
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <span className="text-5xl">🌿</span>
-                  )}
-                </div>
+                {/* Product visual */}
+                {(() => {
+                  const visual = getProductVisual(product.name);
+                  return (
+                    <div className={`h-40 bg-gradient-to-br ${visual.from} ${visual.to} flex items-center justify-center relative overflow-hidden`}>
+                      {product.imageUrl ? (
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <>
+                          <div className="absolute -bottom-3 -right-3 w-20 h-20 bg-white/20 rounded-full" />
+                          <div className="absolute -top-2 -left-2 w-14 h-14 bg-white/20 rounded-full" />
+                          <span className="text-5xl drop-shadow-sm group-hover:scale-110 transition-transform duration-300 relative z-10">
+                            {visual.emoji}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-1.5">
