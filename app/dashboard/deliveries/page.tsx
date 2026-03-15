@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
 import { Truck } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -99,6 +100,7 @@ async function DeliveryListContent({ searchParams }: { searchParams: SearchParam
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Adresse livraison</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Date prévue</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Livré le</th>
+                <th className="px-4 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -134,6 +136,14 @@ async function DeliveryListContent({ searchParams }: { searchParams: SearchParam
                   </td>
                   <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
                     {delivery.deliveredAt ? formatDate(delivery.deliveredAt) : <span className="text-gray-400 text-xs">—</span>}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/dashboard/deliveries/${delivery.id}`}
+                      className="text-xs font-medium text-green-600 hover:text-green-700 hover:underline"
+                    >
+                      Gérer →
+                    </Link>
                   </td>
                 </tr>
               ))}

@@ -39,6 +39,7 @@ const navItems: NavItem[] = [
   {
     label: "Factures",
     icon: <FileText className="w-4 h-4" />,
+    roles: ["BUYER", "PRODUCER", "ADMIN"],
     children: [
       { label: "Toutes les factures", href: "/dashboard/invoices", icon: <FileText className="w-4 h-4" /> },
       { label: "Payées", href: "/dashboard/invoices/paid", icon: <CheckCircle2 className="w-4 h-4" /> },
@@ -56,6 +57,7 @@ const navItems: NavItem[] = [
     label: "Commandes",
     href: "/dashboard/orders",
     icon: <ShoppingCart className="w-4 h-4" />,
+    roles: ["BUYER", "PRODUCER", "ADMIN"],
   },
   {
     label: "Livraisons",
@@ -66,6 +68,7 @@ const navItems: NavItem[] = [
     label: "Paiements",
     href: "/dashboard/payments",
     icon: <CreditCard className="w-4 h-4" />,
+    roles: ["BUYER", "PRODUCER", "ADMIN"],
   },
   {
     label: "Utilisateurs",
