@@ -3,7 +3,139 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildOrderFilters } from "@/lib/permissions";
-import { OrderStatus } from "@prisma/client";
+import { OrderStatus, EntityType } from "@prisma/client";
+import { generateOrderNumber } from "@/lib/utils";
+import { z } from "zod";
+
+const createOrderSchema = z.object({
+  producerId: z.string().min(1),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        quantity: z.number().int().positive(),
+      })
+    )
+    .min(1),
+  notes: z.string().optional(),
+});
+
+// POST /api/orders - Create a new order
+export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  }
+  if (session.user.role !== "BUYER" && session.user.role !== "ADMIN") {
+    return NextResponse.json(
+      { error: "Seuls les acheteurs peuvent passer des commandes." },
+      { status: 403 }
+    );
+  }
+
+  const body = await req.json();
+  const parsed = createOrderSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.errors[0]?.message ?? "Données invalides" },
+      { status: 400 }
+    );
+  }
+
+  const { producerId, items, notes } = parsed.data;
+
+  // Verify producer exists
+  const producer = await prisma.user.findUnique({
+    where: { id: producerId, role: "PRODUCER" },
+    select: { id: true, name: true },
+  });
+  if (!producer) {
+    return NextResponse.json({ error: "Producteur introuvable." }, { status: 404 });
+  }
+
+  // Fetch and validate products
+  const productIds = items.map((i) => i.productId);
+  const products = await prisma.product.findMany({
+    where: { id: { in: productIds }, producerId, status: "PUBLISHED" },
+  });
+
+  if (products.length !== productIds.length) {
+    return NextResponse.json(
+      { error: "Un ou plusieurs produits sont invalides ou indisponibles." },
+      { status: 400 }
+    );
+  }
+
+  // Check stock availability
+  for (const item of items) {
+    const product = products.find((p) => p.id === item.productId)!;
+    if (item.quantity > product.stock) {
+      return NextResponse.json(
+        {
+          error: `Stock insuffisant pour "${product.name}" (disponible : ${product.stock} ${product.unit}).`,
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  // Build line items
+  const orderItems = items.map((item) => {
+    const product = products.find((p) => p.id === item.productId)!;
+    const unitPrice = Number(product.price);
+    return {
+      productId: item.productId,
+      quantity: item.quantity,
+      unitPrice,
+      total: unitPrice * item.quantity,
+    };
+  });
+
+  const subtotal = orderItems.reduce((acc, i) => acc + i.total, 0);
+  const commission = Math.round(subtotal * 0.05);
+  const deliveryFee = 0;
+  const totalAmount = subtotal + commission + deliveryFee;
+
+  const order = await prisma.$transaction(async (tx) => {
+    const created = await tx.order.create({
+      data: {
+        orderNumber: generateOrderNumber(),
+        buyerId: session.user.id,
+        producerId,
+        status: "PENDING",
+        subtotal,
+        deliveryFee,
+        commission,
+        totalAmount,
+        currency: "XAF",
+        notes: notes ?? null,
+        items: { create: orderItems },
+      },
+      include: {
+        items: {
+          include: { product: { select: { name: true, unit: true } } },
+        },
+        buyer: { select: { name: true, email: true } },
+        producer: { select: { name: true } },
+      },
+    });
+
+    await tx.statusHistory.create({
+      data: {
+        entityType: EntityType.ORDER,
+        entityId: created.id,
+        oldStatus: null,
+        newStatus: "PENDING",
+        changedByUserId: session.user.id,
+        note: "Commande créée par l'acheteur",
+      },
+    });
+
+    return created;
+  });
+
+  return NextResponse.json({ order }, { status: 201 });
+}
 
 // GET /api/orders
 export async function GET(req: NextRequest) {

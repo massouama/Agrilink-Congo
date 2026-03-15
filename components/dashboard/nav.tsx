@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronRight,
+  Package,
 } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -44,6 +45,12 @@ const navItems: NavItem[] = [
       { label: "En attente", href: "/dashboard/invoices/pending", icon: <Clock className="w-4 h-4" /> },
       { label: "En retard", href: "/dashboard/invoices/overdue", icon: <AlertTriangle className="w-4 h-4" /> },
     ],
+  },
+  {
+    label: "Produits",
+    href: "/dashboard/products",
+    icon: <Package className="w-4 h-4" />,
+    roles: ["BUYER", "ADMIN"],
   },
   {
     label: "Commandes",
