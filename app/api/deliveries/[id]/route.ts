@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DeliveryStatus, EntityType } from "@prisma/client";
+import { DeliveryStatus, EntityType, PayoutStatus } from "@prisma/client";
+
+// Fraction of the delivery fee paid to the transporter (80%)
+const TRANSPORTER_FEE_RATE = 0.8;
 
 // Valid transitions for a transporter
 const TRANSPORTER_TRANSITIONS: Record<string, DeliveryStatus[]> = {
@@ -74,7 +77,9 @@ export async function PATCH(
       id: true,
       status: true,
       transporterId: true,
+      transporterFee: true,
       orderId: true,
+      order: { select: { deliveryFee: true, currency: true } },
     },
   });
 
@@ -129,6 +134,40 @@ export async function PATCH(
         note: note ?? null,
       },
     });
+
+    // Auto-create a transporter payout when delivery is completed
+    if (newStatus === "DELIVERED" && delivery.transporterId) {
+      const deliveryFee = Number(delivery.order.deliveryFee ?? 0);
+      const transporterFee = Number(delivery.transporterFee) > 0
+        ? Number(delivery.transporterFee)
+        : Math.round(deliveryFee * TRANSPORTER_FEE_RATE);
+
+      if (transporterFee > 0) {
+        const existingPayout = await tx.transporterPayout.findUnique({
+          where: { deliveryId: params.id },
+        });
+        if (!existingPayout) {
+          await tx.transporterPayout.create({
+            data: {
+              deliveryId: params.id,
+              transporterId: delivery.transporterId,
+              amount: transporterFee,
+              currency: delivery.order.currency ?? "XAF",
+              status: PayoutStatus.PENDING,
+              notes: `Rémunération pour la livraison ${params.id}`,
+            },
+          });
+
+          // Update transporterFee on delivery if not already set
+          if (Number(delivery.transporterFee) === 0) {
+            await tx.delivery.update({
+              where: { id: params.id },
+              data: { transporterFee },
+            });
+          }
+        }
+      }
+    }
 
     return updated;
   });

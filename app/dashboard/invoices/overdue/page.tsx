@@ -73,7 +73,7 @@ export default async function OverdueInvoicesPage() {
           <div>
             <p className="font-medium text-red-800">Attention requise</p>
             <p className="text-sm text-red-600">
-              Ces factures sont en retard de paiement. Contactez les acheteurs concernés ou marquez-les comme contestées si nécessaire.
+              Ces factures sont en retard de paiement. Contactez les clients concernés ou marquez-les comme contestées si nécessaire.
             </p>
           </div>
         </div>

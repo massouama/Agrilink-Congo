@@ -24,7 +24,7 @@ interface StatusTimelineProps {
 
 const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administrateur",
-  BUYER: "Acheteur",
+  BUYER: "Client",
   PRODUCER: "Producteur",
   TRANSPORTER: "Transporteur",
 };

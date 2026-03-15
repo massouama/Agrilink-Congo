@@ -387,7 +387,7 @@ export function InvoicePDFDocument({ invoice }: { invoice: InvoiceData }) {
           </View>
 
           <View style={[styles.partyBox, { borderLeft: "3px solid #3b82f6" }]}>
-            <Text style={styles.partyLabel}>Acheteur / Client</Text>
+            <Text style={styles.partyLabel}>Client</Text>
             <Text style={styles.partyName}>{invoice.buyer.name}</Text>
             <Text style={styles.partyDetail}>{invoice.buyer.email}</Text>
             {invoice.buyer.phone && (

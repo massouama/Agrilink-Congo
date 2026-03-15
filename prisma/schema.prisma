@@ -95,6 +95,21 @@ enum EntityType {
   DELIVERY
   PAYMENT
   INVOICE
+  PAYOUT
+}
+
+enum ClientType {
+  DISTRIBUTOR
+  RESTAURANT_HOTEL
+  PROCESSOR
+  INDIVIDUAL
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
 }
 
 // ─────────────────────────────────────────────
@@ -107,23 +122,25 @@ model User {
   name      String
   phone     String?
   password  String
-  role      UserRole      @default(BUYER)
-  status    AccountStatus @default(PENDING_VERIFICATION)
-  address   String?
-  city      String?
-  country   String        @default("Congo")
+  role       UserRole      @default(BUYER)
+  clientType ClientType?
+  status     AccountStatus @default(PENDING_VERIFICATION)
+  address    String?
+  city       String?
+  country    String        @default("Congo")
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
   // Relations
-  buyerOrders      Order[]         @relation("BuyerOrders")
-  producerOrders   Order[]         @relation("ProducerOrders")
-  buyerInvoices    Invoice[]       @relation("BuyerInvoices")
-  producerInvoices Invoice[]       @relation("ProducerInvoices")
-  payments         Payment[]       @relation("PayerPayments")
-  statusChanges    StatusHistory[] @relation("StatusChanger")
-  deliveries       Delivery[]      @relation("TransporterDeliveries")
-  products         Product[]       @relation("ProducerProducts")
+  buyerOrders      Order[]              @relation("BuyerOrders")
+  producerOrders   Order[]              @relation("ProducerOrders")
+  buyerInvoices    Invoice[]            @relation("BuyerInvoices")
+  producerInvoices Invoice[]            @relation("ProducerInvoices")
+  payments         Payment[]            @relation("PayerPayments")
+  statusChanges    StatusHistory[]      @relation("StatusChanger")
+  deliveries       Delivery[]           @relation("TransporterDeliveries")
+  products         Product[]            @relation("ProducerProducts")
+  payouts          TransporterPayout[]  @relation("TransporterPayouts")
 
   @@index([email])
   @@index([role])
@@ -204,12 +221,14 @@ model Delivery {
   scheduledAt     DateTime?
   pickedUpAt      DateTime?
   deliveredAt     DateTime?
+  transporterFee  Decimal        @default(0) @db.Decimal(12, 2)
   notes           String?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  order       Order @relation(fields: [orderId], references: [id])
-  transporter User? @relation("TransporterDeliveries", fields: [transporterId], references: [id])
+  order       Order              @relation(fields: [orderId], references: [id])
+  transporter User?              @relation("TransporterDeliveries", fields: [transporterId], references: [id])
+  payout      TransporterPayout?
 
   @@index([transporterId])
   @@index([status])
@@ -288,5 +307,27 @@ model StatusHistory {
   changedBy User? @relation("StatusChanger", fields: [changedByUserId], references: [id])
 
   @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model TransporterPayout {
+  id            String       @id @default(cuid())
+  deliveryId    String       @unique
+  transporterId String
+  amount        Decimal      @db.Decimal(12, 2)
+  currency      String       @default("XAF")
+  status        PayoutStatus @default(PENDING)
+  paymentMethod String?
+  reference     String?
+  processedAt   DateTime?
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  delivery    Delivery @relation(fields: [deliveryId], references: [id])
+  transporter User     @relation("TransporterPayouts", fields: [transporterId], references: [id])
+
+  @@index([transporterId])
+  @@index([status])
   @@index([createdAt])
 }

@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ChevronRight,
   Package,
+  Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -69,6 +70,12 @@ const navItems: NavItem[] = [
     href: "/dashboard/payments",
     icon: <CreditCard className="w-4 h-4" />,
     roles: ["BUYER", "PRODUCER", "ADMIN"],
+  },
+  {
+    label: "Mes gains",
+    href: "/dashboard/earnings",
+    icon: <Wallet className="w-4 h-4" />,
+    roles: ["TRANSPORTER", "ADMIN"],
   },
   {
     label: "Utilisateurs",

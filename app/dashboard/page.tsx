@@ -8,7 +8,8 @@ import { InvoiceTable } from "@/components/invoices/invoice-table";
 import { StatusBadge } from "@/components/status/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { AlertTriangle, TrendingUp, Truck, CheckCircle, Clock, MapPin, ArrowRight } from "lucide-react";
+import { PayoutStatus } from "@prisma/client";
+import { AlertTriangle, TrendingUp, Truck, CheckCircle, Clock, MapPin, ArrowRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 async function TransporterDashboard({ userId }: { userId: string }) {
   const deliveryFilter = { transporterId: userId };
 
-  const [active, delivered, failed, todayDeliveries, urgentDeliveries] = await Promise.all([
+  const [active, delivered, failed, todayDeliveries, urgentDeliveries, earningsSummary] = await Promise.all([
     prisma.delivery.count({
       where: {
         ...deliveryFilter,
@@ -55,7 +56,16 @@ async function TransporterDashboard({ userId }: { userId: string }) {
       orderBy: { createdAt: "asc" },
       take: 3,
     }),
+    prisma.transporterPayout.aggregate({
+      where: { transporterId: userId },
+      _sum: { amount: true },
+    }),
   ]);
+
+  const pendingEarnings = await prisma.transporterPayout.aggregate({
+    where: { transporterId: userId, status: { in: [PayoutStatus.PENDING, PayoutStatus.PROCESSING] } },
+    _sum: { amount: true },
+  });
 
   const STATUS_LABEL: Record<string, string> = {
     ASSIGNED: "Nouvelle mission",
@@ -81,7 +91,7 @@ async function TransporterDashboard({ userId }: { userId: string }) {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
@@ -109,13 +119,31 @@ async function TransporterDashboard({ userId }: { userId: string }) {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-gray-500">Échouées</p>
-              <div className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center">
-                <AlertTriangle className="w-4 h-4 text-red-500" />
+              <p className="text-sm font-medium text-gray-500">Gains totaux</p>
+              <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
+                <Wallet className="w-4 h-4 text-green-600" />
               </div>
             </div>
-            <p className="text-3xl font-extrabold text-gray-900">{failed}</p>
-            <p className="text-xs text-gray-400 mt-1">livraison{failed > 1 ? "s" : ""} échouée{failed > 1 ? "s" : ""}</p>
+            <p className="text-xl font-extrabold text-gray-900">
+              {formatCurrency(Number(earningsSummary._sum.amount ?? 0))}
+            </p>
+            <Link href="/dashboard/earnings" className="text-xs text-green-600 hover:underline mt-1 block">
+              Voir mes gains →
+            </Link>
+          </CardContent>
+        </Card>
+        <Card className={Number(pendingEarnings._sum.amount ?? 0) > 0 ? "border-yellow-200" : ""}>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm font-medium text-gray-500">À recevoir</p>
+              <div className="w-8 h-8 bg-yellow-50 rounded-lg flex items-center justify-center">
+                <Clock className="w-4 h-4 text-yellow-600" />
+              </div>
+            </div>
+            <p className="text-xl font-extrabold text-gray-900">
+              {formatCurrency(Number(pendingEarnings._sum.amount ?? 0))}
+            </p>
+            <p className="text-xs text-gray-400 mt-1">en attente de virement</p>
           </CardContent>
         </Card>
       </div>

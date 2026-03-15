@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Utilisateurs" };
 
 const ROLES: { value: UserRole; label: string }[] = [
   { value: "ADMIN", label: "Administrateur" },
-  { value: "BUYER", label: "Acheteur" },
+  { value: "BUYER", label: "Client" },
   { value: "PRODUCER", label: "Producteur" },
   { value: "TRANSPORTER", label: "Transporteur" },
 ];
@@ -30,7 +30,7 @@ const ACCOUNT_STATUSES: { value: AccountStatus; label: string }[] = [
 
 const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Administrateur",
-  BUYER: "Acheteur",
+  BUYER: "Client",
   PRODUCER: "Producteur",
   TRANSPORTER: "Transporteur",
 };

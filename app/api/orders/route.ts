@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   }
   if (session.user.role !== "BUYER" && session.user.role !== "ADMIN") {
     return NextResponse.json(
-      { error: "Seuls les acheteurs peuvent passer des commandes." },
+      { error: "Seuls les clients peuvent passer des commandes." },
       { status: 403 }
     );
   }

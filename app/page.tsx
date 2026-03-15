@@ -105,7 +105,7 @@ export default async function LandingPage() {
             </h1>
             <p className="text-lg lg:text-xl text-green-100 mb-10 leading-relaxed max-w-2xl">
               Agrilink Congo est la première plateforme numérique qui met en relation directe les producteurs agricoles,
-              les acheteurs et les transporteurs au Congo. Simplifiez vos échanges, sécurisez vos paiements et
+              les clients et les transporteurs au Congo. Simplifiez vos échanges, sécurisez vos paiements et
               développez votre activité.
             </p>
             <div className="flex flex-wrap gap-4">
@@ -156,7 +156,7 @@ export default async function LandingPage() {
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6">
                 Agrilink Congo est née d'un constat simple : les producteurs agricoles congolais peinent à trouver des
-                débouchés stables pour leurs récoltes, tandis que les acheteurs professionnels manquent de visibilité sur
+                débouchés stables pour leurs récoltes, tandis que les clients professionnels manquent de visibilité sur
                 l'offre locale. Notre plateforme comble ce fossé grâce à la technologie.
               </p>
               <p className="text-gray-600 leading-relaxed mb-8">
@@ -225,7 +225,7 @@ export default async function LandingPage() {
               Une solution pour chaque acteur de la filière
             </h2>
             <p className="text-gray-500 max-w-2xl mx-auto">
-              Que vous soyez producteur, acheteur ou transporteur, Agrilink Congo propose des outils adaptés
+              Que vous soyez producteur, client ou transporteur, Agrilink Congo propose des outils adaptés
               à vos besoins spécifiques.
             </p>
           </div>
@@ -257,14 +257,14 @@ export default async function LandingPage() {
               </ul>
             </div>
 
-            {/* Acheteurs */}
+            {/* Clients */}
             <div className="rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50 to-white p-8">
               <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-5">
                 <ShoppingCart className="w-6 h-6 text-white" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Pour les acheteurs</h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Pour les clients</h3>
               <p className="text-gray-600 text-sm mb-5 leading-relaxed">
-                Parcourez un catalogue de produits locaux, passez vos commandes en toute confiance
+                Restaurants, hôtels, distributeurs ou particuliers — parcourez le catalogue, passez vos commandes en toute confiance
                 et bénéficiez d'un suivi complet de bout en bout.
               </p>
               <ul className="space-y-2.5">
@@ -482,7 +482,7 @@ export default async function LandingPage() {
               {
                 step: "01",
                 title: "Créez votre compte",
-                desc: "Inscrivez-vous gratuitement en choisissant votre profil : acheteur ou producteur.",
+                desc: "Inscrivez-vous gratuitement en choisissant votre profil : client, producteur ou transporteur.",
                 icon: <Users className="w-6 h-6" />,
               },
               {
@@ -553,7 +553,7 @@ export default async function LandingPage() {
             {[
               {
                 q: "L'inscription est-elle gratuite ?",
-                a: "Oui, l'inscription sur Agrilink Congo est entièrement gratuite pour tous les types d'utilisateurs (acheteurs, producteurs et transporteurs). Seule une petite commission sur les transactions peut s'appliquer pour les producteurs.",
+                a: "Oui, l'inscription sur Agrilink Congo est entièrement gratuite pour tous les types d'utilisateurs (clients, producteurs et transporteurs). Seule une petite commission sur les transactions peut s'appliquer pour les producteurs.",
               },
               {
                 q: "Comment fonctionne la vérification du compte producteur ?",
@@ -569,7 +569,7 @@ export default async function LandingPage() {
               },
               {
                 q: "Puis-je acheter sans compte ?",
-                a: "Vous pouvez consulter le catalogue de produits sans compte. Pour passer une commande, il vous faudra créer un compte acheteur, ce qui ne prend que 2 minutes.",
+                a: "Vous pouvez consulter le catalogue de produits sans compte. Pour passer une commande, il vous faudra créer un compte client, ce qui ne prend que 2 minutes.",
               },
               {
                 q: "La plateforme est-elle disponible en dehors de Brazzaville ?",

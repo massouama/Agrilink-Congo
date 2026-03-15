@@ -96,7 +96,7 @@ async function OrderListContent({ searchParams }: { searchParams: SearchParams }
               <tr className="border-b border-gray-100 bg-gray-50">
                 <th className="text-left px-4 py-3 font-medium text-gray-600">N° Commande</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Date</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Acheteur</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-600">Client</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Producteur</th>
                 <th className="text-center px-4 py-3 font-medium text-gray-600">Articles</th>
                 <th className="text-right px-4 py-3 font-medium text-gray-600">Montant</th>

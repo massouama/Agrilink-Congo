@@ -25,11 +25,16 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const PAYMENT_METHODS = [
-  "Mobile Money",
-  "Virement bancaire",
-  "Espèces",
-  "Chèque",
-  "Autre",
+  { value: "Airtel Money", label: "Airtel Money (Congo)" },
+  { value: "Orange Money", label: "Orange Money (Congo)" },
+  { value: "MTN Mobile Money", label: "MTN Mobile Money" },
+  { value: "Flutterwave", label: "Flutterwave (Carte / Mobile)" },
+  { value: "Stripe", label: "Stripe (Carte internationale)" },
+  { value: "Virement bancaire", label: "Virement bancaire local" },
+  { value: "Virement SWIFT", label: "Virement SWIFT international" },
+  { value: "Espèces", label: "Espèces" },
+  { value: "Chèque", label: "Chèque" },
+  { value: "Autre", label: "Autre" },
 ];
 
 interface InvoiceStatusActionsProps {
@@ -65,7 +70,7 @@ export function InvoiceStatusActions({
   // Payment state
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState(String(remainingAmount));
-  const [paymentMethod, setPaymentMethod] = useState("Mobile Money");
+  const [paymentMethod, setPaymentMethod] = useState("Airtel Money");
   const [transactionRef, setTransactionRef] = useState("");
 
   const isAdmin = sessionUserRole === "ADMIN";
@@ -236,7 +241,7 @@ export function InvoiceStatusActions({
                     onChange={(e) => setPaymentMethod(e.target.value)}
                   >
                     {PAYMENT_METHODS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                      <option key={m.value} value={m.value}>{m.label}</option>
                     ))}
                   </Select>
                 </div>

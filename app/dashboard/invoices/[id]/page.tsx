@@ -196,7 +196,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                 </div>
                 <div className="p-4 bg-blue-50 rounded-lg">
                   <p className="text-xs text-blue-500 font-semibold uppercase mb-2">
-                    Acheteur / Client
+                    Client
                   </p>
                   <p className="font-semibold text-gray-900">{invoice.buyer.name}</p>
                   <p className="text-sm text-gray-500">{invoice.buyer.email}</p>

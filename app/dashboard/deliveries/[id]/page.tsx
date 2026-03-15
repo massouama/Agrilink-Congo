@@ -379,7 +379,7 @@ export default function DeliveryDetailPage() {
             {/* Buyer */}
             <div>
               <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">
-                Acheteur (destinataire)
+                Client (destinataire)
               </p>
               <div className="space-y-1">
                 <p className="font-semibold text-gray-900 text-sm">{delivery.order.buyer.name}</p>

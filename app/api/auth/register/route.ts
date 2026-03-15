@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { UserRole, AccountStatus } from "@prisma/client";
+import { UserRole, AccountStatus, ClientType } from "@prisma/client";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Le nom doit comporter au moins 2 caractères"),
@@ -11,6 +11,7 @@ const registerSchema = z.object({
   city: z.string().optional(),
   password: z.string().min(6, "Le mot de passe doit comporter au moins 6 caractères"),
   role: z.enum(["BUYER", "PRODUCER", "TRANSPORTER"]),
+  clientType: z.enum(["DISTRIBUTOR", "RESTAURANT_HOTEL", "PROCESSOR", "INDIVIDUAL"]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: firstError }, { status: 400 });
   }
 
-  const { name, email, phone, city, password, role } = parsed.data;
+  const { name, email, phone, city, password, role, clientType } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest) {
       city: city ?? null,
       password: hashedPassword,
       role: role as UserRole,
+      clientType: role === "BUYER" && clientType ? (clientType as ClientType) : null,
       status,
     },
     select: { id: true, name: true, email: true, role: true, status: true },

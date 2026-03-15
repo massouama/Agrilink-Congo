@@ -3,16 +3,45 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Leaf, ShoppingCart, AlertTriangle, CheckCircle, ArrowLeft, Truck } from "lucide-react";
+import { Leaf, ShoppingCart, AlertTriangle, CheckCircle, ArrowLeft, Truck, Store, UtensilsCrossed, Factory, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Role = "BUYER" | "PRODUCER" | "TRANSPORTER";
+type ClientType = "DISTRIBUTOR" | "RESTAURANT_HOTEL" | "PROCESSOR" | "INDIVIDUAL";
+
+const CLIENT_TYPES: { value: ClientType; label: string; desc: string; icon: React.ReactNode }[] = [
+  {
+    value: "DISTRIBUTOR",
+    label: "Distributeur / Grossiste",
+    desc: "Supermarchés, épiceries, grossistes en produits alimentaires.",
+    icon: <Store className="w-5 h-5 text-blue-600" />,
+  },
+  {
+    value: "RESTAURANT_HOTEL",
+    label: "Restaurant / Hôtel",
+    desc: "Restaurateurs, hôteliers, traiteurs (secteur HoReCa).",
+    icon: <UtensilsCrossed className="w-5 h-5 text-purple-600" />,
+  },
+  {
+    value: "PROCESSOR",
+    label: "Transformateur / Industrie",
+    desc: "Industries agroalimentaires, transformateurs de produits agricoles.",
+    icon: <Factory className="w-5 h-5 text-orange-600" />,
+  },
+  {
+    value: "INDIVIDUAL",
+    label: "Particulier",
+    desc: "Consommateur final qui achète pour usage personnel.",
+    icon: <User className="w-5 h-5 text-green-600" />,
+  },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [role, setRole] = useState<Role | null>(null);
+  const [clientType, setClientType] = useState<ClientType | null>(null);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -28,6 +57,17 @@ export default function RegisterPage() {
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     setError("");
+  }
+
+  function handleRoleSelect(r: Role) {
+    setRole(r);
+    if (r !== "BUYER") setClientType(null);
+  }
+
+  function canProceed() {
+    if (!role) return false;
+    if (role === "BUYER" && !clientType) return false;
+    return true;
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -46,10 +86,13 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
+      const body: Record<string, unknown> = { ...form, role };
+      if (role === "BUYER" && clientType) body.clientType = clientType;
+
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, role }),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
 
@@ -67,6 +110,8 @@ export default function RegisterPage() {
     }
   }
 
+  const clientTypeLabel = CLIENT_TYPES.find((c) => c.value === clientType)?.label ?? "";
+
   if (success) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center p-4">
@@ -77,7 +122,7 @@ export default function RegisterPage() {
           <h2 className="text-2xl font-extrabold text-gray-900 mb-3">Compte créé !</h2>
           {role === "BUYER" ? (
             <p className="text-gray-500 text-sm leading-relaxed">
-              Votre compte acheteur a été créé avec succès. Vous pouvez maintenant vous connecter.
+              Votre compte client ({clientTypeLabel}) a été créé avec succès. Vous pouvez maintenant vous connecter.
             </p>
           ) : (
             <p className="text-gray-500 text-sm leading-relaxed">
@@ -117,7 +162,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="p-8">
-            {/* ─── Step 1: Role selection ─── */}
+            {/* ─── Step 1: Role + ClientType selection ─── */}
             {step === 1 && (
               <div>
                 <h2 className="text-lg font-extrabold text-gray-900 mb-2">Qui êtes-vous ?</h2>
@@ -125,11 +170,11 @@ export default function RegisterPage() {
                   Choisissez votre profil pour accéder aux fonctionnalités adaptées à vos besoins.
                 </p>
 
-                <div className="grid sm:grid-cols-3 gap-4 mb-8">
-                  {/* Acheteur */}
+                <div className="grid sm:grid-cols-3 gap-4 mb-6">
+                  {/* Client */}
                   <button
                     type="button"
-                    onClick={() => setRole("BUYER")}
+                    onClick={() => handleRoleSelect("BUYER")}
                     className={`relative rounded-xl border-2 p-5 text-left transition-all ${
                       role === "BUYER"
                         ? "border-green-500 bg-green-50"
@@ -144,7 +189,7 @@ export default function RegisterPage() {
                     <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3">
                       <ShoppingCart className="w-5 h-5 text-blue-600" />
                     </div>
-                    <h3 className="font-bold text-gray-900 mb-1">Acheteur</h3>
+                    <h3 className="font-bold text-gray-900 mb-1">Client</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       J&apos;achète des produits agricoles frais auprès des producteurs.
                     </p>
@@ -158,7 +203,7 @@ export default function RegisterPage() {
                   {/* Producteur */}
                   <button
                     type="button"
-                    onClick={() => setRole("PRODUCER")}
+                    onClick={() => handleRoleSelect("PRODUCER")}
                     className={`relative rounded-xl border-2 p-5 text-left transition-all ${
                       role === "PRODUCER"
                         ? "border-green-500 bg-green-50"
@@ -187,7 +232,7 @@ export default function RegisterPage() {
                   {/* Transporteur */}
                   <button
                     type="button"
-                    onClick={() => setRole("TRANSPORTER")}
+                    onClick={() => handleRoleSelect("TRANSPORTER")}
                     className={`relative rounded-xl border-2 p-5 text-left transition-all ${
                       role === "TRANSPORTER"
                         ? "border-green-500 bg-green-50"
@@ -208,11 +253,45 @@ export default function RegisterPage() {
                     </p>
                     <ul className="mt-3 space-y-1 text-xs text-gray-500">
                       <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Missions disponibles</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Suivi en temps réel</li>
+                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Rémunération par livraison</li>
                       <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-orange-400" /> Vérification 48h</li>
                     </ul>
                   </button>
                 </div>
+
+                {/* ─── Client sub-type ─── */}
+                {role === "BUYER" && (
+                  <div className="mb-6">
+                    <p className="text-sm font-semibold text-gray-700 mb-3">
+                      Quel type de client êtes-vous ? <span className="text-red-500">*</span>
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {CLIENT_TYPES.map((ct) => (
+                        <button
+                          key={ct.value}
+                          type="button"
+                          onClick={() => setClientType(ct.value)}
+                          className={`relative rounded-xl border-2 p-3 text-left transition-all ${
+                            clientType === ct.value
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                          }`}
+                        >
+                          {clientType === ct.value && (
+                            <div className="absolute top-2 right-2 w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center">
+                              <CheckCircle className="w-2.5 h-2.5 text-white" />
+                            </div>
+                          )}
+                          <div className="flex items-center gap-2 mb-1">
+                            {ct.icon}
+                            <span className="font-semibold text-gray-900 text-xs">{ct.label}</span>
+                          </div>
+                          <p className="text-xs text-gray-500 leading-relaxed">{ct.desc}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {(role === "PRODUCER" || role === "TRANSPORTER") && (
                   <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-700 mb-6">
@@ -226,7 +305,7 @@ export default function RegisterPage() {
                 <Button
                   type="button"
                   className="w-full"
-                  disabled={!role}
+                  disabled={!canProceed()}
                   onClick={() => setStep(2)}
                 >
                   Continuer →
@@ -249,7 +328,11 @@ export default function RegisterPage() {
                 <p className="text-sm text-gray-500 mb-6">
                   Inscription en tant que{" "}
                   <span className="font-semibold text-green-700">
-                    {role === "BUYER" ? "Acheteur" : role === "PRODUCER" ? "Producteur" : "Transporteur"}
+                    {role === "BUYER"
+                      ? `Client — ${clientTypeLabel}`
+                      : role === "PRODUCER"
+                      ? "Producteur"
+                      : "Transporteur"}
                   </span>
                 </p>
 

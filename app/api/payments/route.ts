@@ -9,7 +9,18 @@ import { z } from "zod";
 const createPaymentSchema = z.object({
   invoiceId: z.string().min(1),
   amount: z.number().positive(),
-  paymentMethod: z.enum(["Mobile Money", "Virement bancaire", "Espèces", "Chèque", "Autre"]),
+  paymentMethod: z.enum([
+    "Airtel Money",
+    "Orange Money",
+    "MTN Mobile Money",
+    "Flutterwave",
+    "Stripe",
+    "Virement bancaire",
+    "Virement SWIFT",
+    "Espèces",
+    "Chèque",
+    "Autre",
+  ]),
   transactionReference: z.string().optional(),
   notes: z.string().optional(),
 });

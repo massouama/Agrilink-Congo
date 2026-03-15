@@ -121,7 +121,7 @@ function LoginForm() {
               <p className="font-medium mb-1">Comptes de test :</p>
               <p>Admin: admin@agrilink.cg / admin123</p>
               <p>Producteur: producteur@agrilink.cg / user123</p>
-              <p>Acheteur: acheteur@agrilink.cg / user123</p>
+              <p>Client: acheteur@agrilink.cg / user123</p>
             </div>
           )}
         </div>
