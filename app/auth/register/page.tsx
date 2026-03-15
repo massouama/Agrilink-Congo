@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Leaf, ShoppingCart, AlertTriangle, CheckCircle, ArrowLeft } from "lucide-react";
+import { Leaf, ShoppingCart, AlertTriangle, CheckCircle, ArrowLeft, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-type Role = "BUYER" | "PRODUCER";
+type Role = "BUYER" | "PRODUCER" | "TRANSPORTER";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -75,14 +75,14 @@ export default function RegisterPage() {
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
           <h2 className="text-2xl font-extrabold text-gray-900 mb-3">Compte créé !</h2>
-          {role === "PRODUCER" ? (
+          {role === "BUYER" ? (
             <p className="text-gray-500 text-sm leading-relaxed">
-              Votre compte producteur a été créé avec succès. Il est en cours de vérification par notre équipe.
-              Vous recevrez une confirmation sous 24-48h.
+              Votre compte acheteur a été créé avec succès. Vous pouvez maintenant vous connecter.
             </p>
           ) : (
             <p className="text-gray-500 text-sm leading-relaxed">
-              Votre compte acheteur a été créé avec succès. Vous pouvez maintenant vous connecter.
+              Votre compte {role === "PRODUCER" ? "producteur" : "transporteur"} a été créé avec succès.
+              Il est en cours de vérification par notre équipe. Vous recevrez une confirmation sous 24-48h.
             </p>
           )}
           <p className="text-xs text-gray-400 mt-4">Redirection vers la page de connexion...</p>
@@ -125,7 +125,7 @@ export default function RegisterPage() {
                   Choisissez votre profil pour accéder aux fonctionnalités adaptées à vos besoins.
                 </p>
 
-                <div className="grid sm:grid-cols-2 gap-4 mb-8">
+                <div className="grid sm:grid-cols-3 gap-4 mb-8">
                   {/* Acheteur */}
                   <button
                     type="button"
@@ -146,7 +146,7 @@ export default function RegisterPage() {
                     </div>
                     <h3 className="font-bold text-gray-900 mb-1">Acheteur</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
-                      Je veux acheter des produits agricoles frais directement auprès des producteurs.
+                      J&apos;achète des produits agricoles frais auprès des producteurs.
                     </p>
                     <ul className="mt-3 space-y-1 text-xs text-gray-500">
                       <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Accès immédiat</li>
@@ -175,22 +175,50 @@ export default function RegisterPage() {
                     </div>
                     <h3 className="font-bold text-gray-900 mb-1">Producteur</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
-                      Je suis agriculteur et je veux vendre mes produits sur la plateforme.
+                      Je suis agriculteur et je vends mes produits sur la plateforme.
                     </p>
                     <ul className="mt-3 space-y-1 text-xs text-gray-500">
                       <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Publiez vos produits</li>
                       <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Gérez vos commandes</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-orange-400" /> Vérification sous 48h</li>
+                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-orange-400" /> Vérification 48h</li>
+                    </ul>
+                  </button>
+
+                  {/* Transporteur */}
+                  <button
+                    type="button"
+                    onClick={() => setRole("TRANSPORTER")}
+                    className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+                      role === "TRANSPORTER"
+                        ? "border-green-500 bg-green-50"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    {role === "TRANSPORTER" && (
+                      <div className="absolute top-3 right-3 w-5 h-5 bg-green-600 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-3.5 h-3.5 text-white" />
+                      </div>
+                    )}
+                    <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center mb-3">
+                      <Truck className="w-5 h-5 text-orange-600" />
+                    </div>
+                    <h3 className="font-bold text-gray-900 mb-1">Transporteur</h3>
+                    <p className="text-xs text-gray-500 leading-relaxed">
+                      Je transporte des marchandises et assure les livraisons.
+                    </p>
+                    <ul className="mt-3 space-y-1 text-xs text-gray-500">
+                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Missions disponibles</li>
+                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Suivi en temps réel</li>
+                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-orange-400" /> Vérification 48h</li>
                     </ul>
                   </button>
                 </div>
 
-                {role === "PRODUCER" && (
+                {(role === "PRODUCER" || role === "TRANSPORTER") && (
                   <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-700 mb-6">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                     <span>
-                      Les comptes producteurs sont vérifiés par notre équipe avant activation (24-48h).
-                      Votre compte acheteur est activé immédiatement.
+                      Les comptes {role === "PRODUCER" ? "producteurs" : "transporteurs"} sont vérifiés par notre équipe avant activation (24-48h).
                     </span>
                   </div>
                 )}
@@ -221,7 +249,7 @@ export default function RegisterPage() {
                 <p className="text-sm text-gray-500 mb-6">
                   Inscription en tant que{" "}
                   <span className="font-semibold text-green-700">
-                    {role === "BUYER" ? "Acheteur" : "Producteur"}
+                    {role === "BUYER" ? "Acheteur" : role === "PRODUCER" ? "Producteur" : "Transporteur"}
                   </span>
                 </p>
 

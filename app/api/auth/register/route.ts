@@ -10,7 +10,7 @@ const registerSchema = z.object({
   phone: z.string().optional(),
   city: z.string().optional(),
   password: z.string().min(6, "Le mot de passe doit comporter au moins 6 caractères"),
-  role: z.enum(["BUYER", "PRODUCER"]),
+  role: z.enum(["BUYER", "PRODUCER", "TRANSPORTER"]),
 });
 
 export async function POST(req: NextRequest) {
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  // Buyers are activated immediately, Producers require admin verification
+  // Buyers are activated immediately; Producers and Transporters require admin verification
   const status: AccountStatus =
     role === UserRole.BUYER ? AccountStatus.ACTIVE : AccountStatus.PENDING_VERIFICATION;
 
