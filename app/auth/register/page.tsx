@@ -138,7 +138,7 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-lg">
+      <div className="w-full max-w-3xl">
         {/* Brand */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 justify-center">
@@ -161,7 +161,7 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="p-8">
+          <div className="p-8 lg:p-10">
             {/* ─── Step 1: Role + ClientType selection ─── */}
             {step === 1 && (
               <div>
@@ -175,21 +175,21 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => handleRoleSelect("BUYER")}
-                    className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+                    className={`relative rounded-xl border-2 p-6 text-left transition-all duration-200 ${
                       role === "BUYER"
-                        ? "border-green-500 bg-green-50"
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "border-blue-500 bg-blue-50 shadow-md shadow-blue-100"
+                        : "border-gray-200 hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-md hover:shadow-blue-50 hover:-translate-y-0.5"
                     }`}
                   >
                     {role === "BUYER" && (
-                      <div className="absolute top-3 right-3 w-5 h-5 bg-green-600 rounded-full flex items-center justify-center">
+                      <div className="absolute top-3 right-3 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
                         <CheckCircle className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
-                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3">
-                      <ShoppingCart className="w-5 h-5 text-blue-600" />
+                    <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                      <ShoppingCart className="w-6 h-6 text-blue-600" />
                     </div>
-                    <h3 className="font-bold text-gray-900 mb-1">Client</h3>
+                    <h3 className="font-bold text-gray-900 mb-1.5 text-base">Client</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       J&apos;achète des produits agricoles frais auprès des producteurs.
                     </p>
@@ -204,10 +204,10 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => handleRoleSelect("PRODUCER")}
-                    className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+                    className={`relative rounded-xl border-2 p-6 text-left transition-all duration-200 ${
                       role === "PRODUCER"
-                        ? "border-green-500 bg-green-50"
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "border-green-500 bg-green-50 shadow-md shadow-green-100"
+                        : "border-gray-200 hover:border-green-300 hover:bg-green-50/40 hover:shadow-md hover:shadow-green-50 hover:-translate-y-0.5"
                     }`}
                   >
                     {role === "PRODUCER" && (
@@ -215,10 +215,10 @@ export default function RegisterPage() {
                         <CheckCircle className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
-                    <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center mb-3">
-                      <Leaf className="w-5 h-5 text-green-600" />
+                    <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                      <Leaf className="w-6 h-6 text-green-600" />
                     </div>
-                    <h3 className="font-bold text-gray-900 mb-1">Producteur</h3>
+                    <h3 className="font-bold text-gray-900 mb-1.5 text-base">Producteur</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       Je suis agriculteur et je vends mes produits sur la plateforme.
                     </p>
@@ -233,21 +233,21 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => handleRoleSelect("TRANSPORTER")}
-                    className={`relative rounded-xl border-2 p-5 text-left transition-all ${
+                    className={`relative rounded-xl border-2 p-6 text-left transition-all duration-200 ${
                       role === "TRANSPORTER"
-                        ? "border-green-500 bg-green-50"
-                        : "border-gray-200 hover:border-gray-300"
+                        ? "border-orange-400 bg-orange-50 shadow-md shadow-orange-100"
+                        : "border-gray-200 hover:border-orange-300 hover:bg-orange-50/40 hover:shadow-md hover:shadow-orange-50 hover:-translate-y-0.5"
                     }`}
                   >
                     {role === "TRANSPORTER" && (
-                      <div className="absolute top-3 right-3 w-5 h-5 bg-green-600 rounded-full flex items-center justify-center">
+                      <div className="absolute top-3 right-3 w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center">
                         <CheckCircle className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
-                    <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center mb-3">
-                      <Truck className="w-5 h-5 text-orange-600" />
+                    <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
+                      <Truck className="w-6 h-6 text-orange-600" />
                     </div>
-                    <h3 className="font-bold text-gray-900 mb-1">Transporteur</h3>
+                    <h3 className="font-bold text-gray-900 mb-1.5 text-base">Transporteur</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       Je transporte des marchandises et assure les livraisons.
                     </p>
@@ -271,10 +271,10 @@ export default function RegisterPage() {
                           key={ct.value}
                           type="button"
                           onClick={() => setClientType(ct.value)}
-                          className={`relative rounded-xl border-2 p-3 text-left transition-all ${
+                          className={`relative rounded-xl border-2 p-4 text-left transition-all duration-200 ${
                             clientType === ct.value
-                              ? "border-blue-500 bg-blue-50"
-                              : "border-gray-200 hover:border-gray-300"
+                              ? "border-blue-500 bg-blue-50 shadow-sm shadow-blue-100"
+                              : "border-gray-200 hover:border-blue-200 hover:bg-blue-50/30 hover:shadow-sm hover:-translate-y-0.5"
                           }`}
                         >
                           {clientType === ct.value && (
@@ -282,9 +282,9 @@ export default function RegisterPage() {
                               <CheckCircle className="w-2.5 h-2.5 text-white" />
                             </div>
                           )}
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex items-center gap-2 mb-1.5">
                             {ct.icon}
-                            <span className="font-semibold text-gray-900 text-xs">{ct.label}</span>
+                            <span className="font-semibold text-gray-900 text-sm">{ct.label}</span>
                           </div>
                           <p className="text-xs text-gray-500 leading-relaxed">{ct.desc}</p>
                         </button>
