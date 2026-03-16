@@ -26,12 +26,6 @@ const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administrateur",
 };
 
-const CLIENT_TYPE_LABELS: Record<string, string> = {
-  DISTRIBUTOR: "Distributeur",
-  RESTAURANT_HOTEL: "Restaurant / Hôtel",
-  PROCESSOR: "Transformateur",
-  INDIVIDUAL: "Particulier",
-};
 
 const STATUS_CONFIG: Record<string, { label: string; cls: string; icon: React.ReactNode }> = {
   ACTIVE: {
@@ -109,7 +103,6 @@ export default async function ProfilePage() {
       email: true,
       phone: true,
       role: true,
-      clientType: true,
       status: true,
       address: true,
       city: true,
@@ -149,11 +142,6 @@ export default async function ProfilePage() {
               <span className="text-xs bg-green-100 text-green-700 font-semibold px-2.5 py-0.5 rounded-full">
                 {ROLE_LABELS[user.role] ?? user.role}
               </span>
-              {user.clientType && (
-                <span className="text-xs bg-blue-50 text-blue-700 font-medium px-2.5 py-0.5 rounded-full">
-                  {CLIENT_TYPE_LABELS[user.clientType] ?? user.clientType}
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -222,9 +210,6 @@ export default async function ProfilePage() {
             <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Type de compte</p>
             <p className="font-medium text-gray-900 mt-1">
               {ROLE_LABELS[user.role] ?? user.role}
-              {user.clientType
-                ? ` · ${CLIENT_TYPE_LABELS[user.clientType] ?? user.clientType}`
-                : ""}
             </p>
           </div>
         </div>
