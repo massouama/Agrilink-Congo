@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { buildOrderFilters } from "@/lib/permissions";
 import { OrderStatus, EntityType } from "@prisma/client";
 import { generateOrderNumber } from "@/lib/utils";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 import { z } from "zod";
 
 const createOrderSchema = z.object({
@@ -132,6 +133,33 @@ export async function POST(req: NextRequest) {
     });
 
     return created;
+  });
+
+  // Send confirmation email (non-blocking — failure must not break the response)
+  let deliveryInfo: { firstName?: string; lastName?: string; phone?: string; address?: string; city?: string } | undefined;
+  if (notes) {
+    try {
+      const parsed = JSON.parse(notes) as { delivery?: typeof deliveryInfo };
+      deliveryInfo = parsed.delivery;
+    } catch { /* plain text notes */ }
+  }
+
+  sendOrderConfirmationEmail({
+    buyerName: order.buyer.name,
+    buyerEmail: order.buyer.email,
+    orderNumber: order.orderNumber,
+    producerName: order.producer.name,
+    items: order.items.map((i) => ({
+      name: i.product.name,
+      quantity: i.quantity,
+      unit: i.product.unit,
+      unitPrice: Number(i.unitPrice),
+    })),
+    subtotal: Number(order.subtotal),
+    commission: Number(order.commission),
+    totalAmount: Number(order.totalAmount),
+    currency: order.currency,
+    deliveryInfo,
   });
 
   return NextResponse.json({ order }, { status: 201 });

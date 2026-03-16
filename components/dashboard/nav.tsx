@@ -10,7 +10,6 @@ import {
   Truck,
   CreditCard,
   Users,
-  Settings,
   CheckCircle2,
   Clock,
   AlertTriangle,
@@ -18,6 +17,7 @@ import {
   ChevronRight,
   Package,
   Wallet,
+  UserCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -29,6 +29,8 @@ interface NavItem {
   children?: NavItem[];
   badge?: number;
   roles?: string[];
+  /** Show an orange dot when account status is PENDING_VERIFICATION */
+  pendingBadge?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -83,20 +85,30 @@ const navItems: NavItem[] = [
     icon: <Users className="w-4 h-4" />,
     roles: ["ADMIN"],
   },
+  {
+    label: "Mon profil",
+    href: "/dashboard/profile",
+    icon: <UserCircle className="w-4 h-4" />,
+    roles: ["BUYER", "PRODUCER", "TRANSPORTER"],
+    pendingBadge: true,
+  },
 ];
 
 interface NavItemComponentProps {
   item: NavItem;
   userRole?: string;
+  userStatus?: string;
 }
 
-function NavItemComponent({ item, userRole }: NavItemComponentProps) {
+function NavItemComponent({ item, userRole, userStatus }: NavItemComponentProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(
     item.children?.some((child) => child.href && pathname.startsWith(child.href)) ?? false
   );
 
   if (item.roles && !item.roles.includes(userRole ?? "")) return null;
+
+  const isPending = item.pendingBadge && userStatus === "PENDING_VERIFICATION";
 
   if (item.children) {
     const isActive = item.children.some((child) => child.href && pathname.startsWith(child.href));
@@ -123,7 +135,7 @@ function NavItemComponent({ item, userRole }: NavItemComponentProps) {
         {open && (
           <div className="mt-1 ml-4 pl-4 border-l border-gray-100 space-y-1">
             {item.children.map((child) => (
-              <NavItemComponent key={child.href} item={child} userRole={userRole} />
+              <NavItemComponent key={child.href} item={child} userRole={userRole} userStatus={userStatus} />
             ))}
           </div>
         )}
@@ -131,7 +143,10 @@ function NavItemComponent({ item, userRole }: NavItemComponentProps) {
     );
   }
 
-  const isActive = item.href ? pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)) : false;
+  const isActive = item.href
+    ? pathname === item.href ||
+      (item.href !== "/dashboard" && pathname.startsWith(item.href))
+    : false;
 
   return (
     <Link
@@ -143,11 +158,21 @@ function NavItemComponent({ item, userRole }: NavItemComponentProps) {
           : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
       )}
     >
-      {item.icon}
-      {item.label}
+      <span className="relative flex-shrink-0">
+        {item.icon}
+        {isPending && (
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-amber-400 rounded-full border border-white" />
+        )}
+      </span>
+      <span className="flex-1">{item.label}</span>
       {item.badge !== undefined && item.badge > 0 && (
         <span className="ml-auto bg-red-100 text-red-700 text-xs font-bold px-1.5 py-0.5 rounded-full">
           {item.badge}
+        </span>
+      )}
+      {isPending && (
+        <span className="text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-semibold">
+          !
         </span>
       )}
     </Link>
@@ -160,7 +185,12 @@ export function DashboardNav() {
   return (
     <nav className="space-y-1">
       {navItems.map((item) => (
-        <NavItemComponent key={item.label} item={item} userRole={session?.user?.role} />
+        <NavItemComponent
+          key={item.label}
+          item={item}
+          userRole={session?.user?.role}
+          userStatus={session?.user?.status}
+        />
       ))}
     </nav>
   );

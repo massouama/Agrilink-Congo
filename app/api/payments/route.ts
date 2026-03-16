@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canRegisterPayment } from "@/lib/permissions";
 import { PaymentStatus, InvoiceStatus, EntityType } from "@prisma/client";
+import { sendPaymentConfirmationEmail } from "@/lib/email";
 import { z } from "zod";
 
 const createPaymentSchema = z.object({
@@ -42,7 +43,10 @@ export async function POST(req: NextRequest) {
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
-    include: { order: true },
+    include: {
+      order: { select: { orderNumber: true } },
+      buyer: { select: { name: true, email: true } },
+    },
   });
 
   if (!invoice) {
@@ -126,6 +130,20 @@ export async function POST(req: NextRequest) {
     }
 
     return { payment, invoice: updatedInvoice };
+  });
+
+  // Send confirmation email to buyer (non-blocking)
+  sendPaymentConfirmationEmail({
+    buyerName: invoice.buyer.name,
+    buyerEmail: invoice.buyer.email,
+    orderNumber: invoice.order.orderNumber,
+    invoiceNumber: invoice.invoiceNumber,
+    amount,
+    currency: invoice.currency,
+    paymentMethod,
+    transactionReference,
+    isFullyPaid,
+    remainingAmount: isFullyPaid ? 0 : remaining - amount,
   });
 
   return NextResponse.json(result, { status: 201 });

@@ -13,6 +13,7 @@ import {
   User,
   FileText,
   ArrowLeft,
+  CreditCard,
 } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -36,7 +37,19 @@ export default async function CheckoutPage({ params }: PageProps) {
         include: { product: { select: { name: true, unit: true } } },
       },
       invoice: {
-        include: { payments: { select: { id: true, amount: true, status: true, paidAt: true } } },
+        include: {
+          payments: {
+            select: {
+              id: true,
+              amount: true,
+              status: true,
+              paidAt: true,
+              paymentMethod: true,
+              transactionReference: true,
+            },
+            orderBy: { paidAt: "asc" },
+          },
+        },
       },
     },
   });
@@ -276,6 +289,44 @@ export default async function CheckoutPage({ params }: PageProps) {
             </span>
           </div>
 
+          {/* Payment history — shown only when at least one payment exists */}
+          {invoice.payments.length > 0 && (
+            <div className="px-6 py-4 border-b border-gray-50">
+              <div className="flex items-center gap-2 mb-3">
+                <CreditCard className="w-4 h-4 text-gray-400" />
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  Paiements effectués
+                </p>
+              </div>
+              <div className="space-y-2">
+                {invoice.payments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 py-2 border-b border-gray-50 last:border-0"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-green-50 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="w-3.5 h-3.5 text-green-500" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">
+                          {formatCurrency(Number(p.amount))} {invoice.currency}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {p.paymentMethod}
+                          {p.transactionReference ? ` · ${p.transactionReference}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-400 flex-shrink-0">
+                      {p.paidAt ? formatDate(p.paidAt.toISOString()) : "—"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="p-6">
             <CheckoutPaymentForm
               invoiceId={invoice.id}
@@ -292,14 +343,49 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Already paid */}
       {isFullyPaid && invoice && (
-        <div className="bg-green-50 rounded-xl border border-green-200 p-5 flex items-center gap-4">
-          <CheckCircle className="w-8 h-8 text-green-500 flex-shrink-0" />
-          <div>
-            <p className="font-bold text-green-800">Paiement complet</p>
-            <p className="text-sm text-green-700 mt-0.5">
-              Facture {invoice.invoiceNumber} · {formatCurrency(Number(invoice.totalAmount))} payé intégralement.
-            </p>
+        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-50 flex items-center gap-3">
+            <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+            <div>
+              <p className="font-bold text-green-800">Paiement complet</p>
+              <p className="text-sm text-green-600 mt-0.5">
+                Facture {invoice.invoiceNumber} · {formatCurrency(Number(invoice.totalAmount))} payé intégralement.
+              </p>
+            </div>
           </div>
+          {invoice.payments.length > 0 && (
+            <div className="px-6 py-4">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+                Historique des paiements
+              </p>
+              <div className="space-y-2">
+                {invoice.payments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 py-2 border-b border-gray-50 last:border-0"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-green-50 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="w-3.5 h-3.5 text-green-500" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">
+                          {formatCurrency(Number(p.amount))} {invoice.currency}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {p.paymentMethod}
+                          {p.transactionReference ? ` · ${p.transactionReference}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-400 flex-shrink-0">
+                      {p.paidAt ? formatDate(p.paidAt.toISOString()) : "—"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

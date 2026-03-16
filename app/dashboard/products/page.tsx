@@ -293,9 +293,29 @@ export default function DashboardProductsPage() {
     setCheckoutGroup(group);
     setCheckoutStep("delivery");
     setCheckoutError(null);
-    setDelivery({ firstName: "", lastName: "", phone: "", address: "", city: "" });
     setBillingChoice("same");
     setBilling({ firstName: "", lastName: "", address: "", city: "" });
+
+    // Pre-fill delivery from saved profile
+    fetch("/api/profile")
+      .then((r) => r.json())
+      .then((data) => {
+        const u = data.user;
+        if (!u) return;
+        const parts = (u.name ?? "").trim().split(" ");
+        const firstName = parts[0] ?? "";
+        const lastName = parts.slice(1).join(" ");
+        setDelivery({
+          firstName,
+          lastName,
+          phone: u.phone ?? "",
+          address: u.address ?? "",
+          city: u.city ?? "",
+        });
+      })
+      .catch(() => {
+        setDelivery({ firstName: "", lastName: "", phone: "", address: "", city: "" });
+      });
   }
 
   function closeCheckout() {
@@ -370,7 +390,7 @@ export default function DashboardProductsPage() {
         {
           orderNumber: data.order.orderNumber,
           producerName,
-          orderId: data.order.id,
+          orderId: data.order.id as string,
         },
         ...prev,
       ]);
@@ -425,8 +445,12 @@ export default function DashboardProductsPage() {
             <p className="font-bold">Commande {o.orderNumber} passée !</p>
             <p className="text-sm text-green-700">
               Auprès de {o.producerName} ·{" "}
-              <Link href="/dashboard/orders" className="underline font-semibold">
-                Voir mes commandes →
+              <Link href={`/dashboard/checkout/${o.orderId}`} className="underline font-semibold">
+                Suivre &amp; payer →
+              </Link>{" "}
+              ou{" "}
+              <Link href="/dashboard/orders" className="underline">
+                toutes mes commandes
               </Link>
             </p>
           </div>
@@ -784,6 +808,11 @@ export default function DashboardProductsPage() {
 
                   <p className="text-sm text-gray-600">
                     Renseignez les informations du destinataire pour la livraison.
+                    {(delivery.address || delivery.phone) && (
+                      <span className="ml-1 text-green-600 font-medium">
+                        (pré-rempli depuis votre profil)
+                      </span>
+                    )}
                   </p>
 
                   {checkoutError && (
