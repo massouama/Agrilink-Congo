@@ -12,6 +12,10 @@ import {
   Loader2,
   MapPin,
   ArrowRight,
+  ArrowLeft,
+  Truck,
+  CreditCard,
+  User,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import Link from "next/link";
@@ -55,6 +59,26 @@ type OrderSuccess = {
   producerName: string;
   orderId: string;
 };
+
+type DeliveryInfo = {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  address: string;
+  city: string;
+};
+
+type BillingChoice = "same" | "different";
+
+type BillingInfo = {
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+};
+
+// "cart" | "delivery" | "billing"
+type CheckoutStep = "cart" | "delivery" | "billing";
 
 // ─── Product visual helper ────────────────────────────────────────────────────
 
@@ -102,6 +126,35 @@ function getProductVisual(name: string): { emoji: string; from: string; to: stri
   return { emoji: "🌾", from: "from-green-50", to: "to-emerald-100" };
 }
 
+// ─── Step indicator ───────────────────────────────────────────────────────────
+
+function StepBar({ step }: { step: CheckoutStep }) {
+  const steps: { key: CheckoutStep; label: string; icon: React.ReactNode }[] = [
+    { key: "cart", label: "Panier", icon: <ShoppingCart className="w-3.5 h-3.5" /> },
+    { key: "delivery", label: "Livraison", icon: <Truck className="w-3.5 h-3.5" /> },
+    { key: "billing", label: "Facturation", icon: <CreditCard className="w-3.5 h-3.5" /> },
+  ];
+  const idx = steps.findIndex((s) => s.key === step);
+  return (
+    <div className="flex items-center gap-1 px-5 py-3 border-b border-gray-100 bg-gray-50 flex-shrink-0">
+      {steps.map((s, i) => (
+        <div key={s.key} className="flex items-center gap-1 flex-1">
+          <div
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold flex-1 justify-center
+              ${i < idx ? "bg-green-100 text-green-700" : i === idx ? "bg-green-600 text-white" : "bg-gray-100 text-gray-400"}`}
+          >
+            {s.icon}
+            <span className="hidden sm:inline">{s.label}</span>
+          </div>
+          {i < steps.length - 1 && (
+            <div className={`w-4 h-0.5 flex-shrink-0 ${i < idx ? "bg-green-400" : "bg-gray-200"}`} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function DashboardProductsPage() {
@@ -113,9 +166,26 @@ export default function DashboardProductsPage() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
-  const [orderSuccesses, setOrderSuccesses] = useState<OrderSuccess[]>([]);
+  const [checkoutGroup, setCheckoutGroup] = useState<CartGroup | null>(null);
+  const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>("cart");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [orderSuccesses, setOrderSuccesses] = useState<OrderSuccess[]>([]);
+
+  const [delivery, setDelivery] = useState<DeliveryInfo>({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    address: "",
+    city: "",
+  });
+  const [billingChoice, setBillingChoice] = useState<BillingChoice>("same");
+  const [billing, setBilling] = useState<BillingInfo>({
+    firstName: "",
+    lastName: "",
+    address: "",
+    city: "",
+  });
 
   // Debounce search
   useEffect(() => {
@@ -217,19 +287,74 @@ export default function DashboardProductsPage() {
     return cart.find((i) => i.productId === productId)?.quantity ?? 0;
   }
 
-  // ─── Checkout ─────────────────────────────────────────────────────────────
+  // ─── Checkout flow ─────────────────────────────────────────────────────────
 
-  async function checkout(group: CartGroup) {
-    setCheckoutLoading(group.producerId);
+  function openCheckout(group: CartGroup) {
+    setCheckoutGroup(group);
+    setCheckoutStep("delivery");
     setCheckoutError(null);
+    setDelivery({ firstName: "", lastName: "", phone: "", address: "", city: "" });
+    setBillingChoice("same");
+    setBilling({ firstName: "", lastName: "", address: "", city: "" });
+  }
+
+  function closeCheckout() {
+    setCheckoutGroup(null);
+    setCheckoutStep("cart");
+    setCheckoutError(null);
+  }
+
+  function deliveryValid() {
+    return (
+      delivery.firstName.trim() &&
+      delivery.lastName.trim() &&
+      delivery.phone.trim() &&
+      delivery.address.trim() &&
+      delivery.city.trim()
+    );
+  }
+
+  function billingValid() {
+    if (billingChoice === "same") return true;
+    return (
+      billing.firstName.trim() &&
+      billing.lastName.trim() &&
+      billing.address.trim() &&
+      billing.city.trim()
+    );
+  }
+
+  async function submitOrder() {
+    if (!checkoutGroup) return;
+    setCheckoutLoading(true);
+    setCheckoutError(null);
+
+    const billingData =
+      billingChoice === "same"
+        ? {
+            firstName: delivery.firstName,
+            lastName: delivery.lastName,
+            address: delivery.address,
+            city: delivery.city,
+          }
+        : billing;
+
+    const orderMeta = {
+      delivery,
+      billing: { ...billingData, sameAsDelivery: billingChoice === "same" },
+    };
 
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          producerId: group.producerId,
-          items: group.items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          producerId: checkoutGroup.producerId,
+          items: checkoutGroup.items.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+          })),
+          notes: JSON.stringify(orderMeta),
         }),
       });
 
@@ -239,15 +364,22 @@ export default function DashboardProductsPage() {
         return;
       }
 
-      setCart((prev) => prev.filter((i) => i.producerId !== group.producerId));
+      const producerName = checkoutGroup.producerName;
+      setCart((prev) => prev.filter((i) => i.producerId !== checkoutGroup.producerId));
       setOrderSuccesses((prev) => [
-        { orderNumber: data.order.orderNumber, producerName: group.producerName, orderId: data.order.id },
+        {
+          orderNumber: data.order.orderNumber,
+          producerName,
+          orderId: data.order.id,
+        },
         ...prev,
       ]);
+      closeCheckout();
+      setCartOpen(false);
     } catch {
       setCheckoutError("Impossible de passer la commande. Réessayez.");
     } finally {
-      setCheckoutLoading(null);
+      setCheckoutLoading(false);
     }
   }
 
@@ -269,7 +401,7 @@ export default function DashboardProductsPage() {
 
         {/* Cart button */}
         <button
-          onClick={() => setCartOpen(true)}
+          onClick={() => { setCheckoutStep("cart"); setCartOpen(true); }}
           className="relative flex items-center gap-2 px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-semibold shadow-sm"
         >
           <ShoppingCart className="w-4 h-4" />
@@ -472,163 +604,419 @@ export default function DashboardProductsPage() {
         </div>
       )}
 
-      {/* ─── CART DRAWER ─────────────────────────────────────────────────── */}
+      {/* ─── CART / CHECKOUT DRAWER ──────────────────────────────────────── */}
       {cartOpen && (
         <>
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/40 z-40 transition-opacity"
-            onClick={() => setCartOpen(false)}
+            onClick={() => {
+              if (checkoutStep === "cart") {
+                setCartOpen(false);
+              } else {
+                closeCheckout();
+              }
+            }}
           />
 
           {/* Drawer */}
           <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white z-50 shadow-2xl flex flex-col">
+
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
               <div className="flex items-center gap-2.5">
+                {checkoutStep !== "cart" && (
+                  <button
+                    onClick={() =>
+                      checkoutStep === "billing"
+                        ? setCheckoutStep("delivery")
+                        : closeCheckout()
+                    }
+                    className="p-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-500 mr-1"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                )}
                 <ShoppingCart className="w-5 h-5 text-green-600" />
-                <h2 className="text-lg font-bold text-gray-900">Mon panier</h2>
-                {cartCount > 0 && (
+                <h2 className="text-lg font-bold text-gray-900">
+                  {checkoutStep === "cart"
+                    ? "Mon panier"
+                    : checkoutStep === "delivery"
+                    ? "Infos de livraison"
+                    : "Adresse de facturation"}
+                </h2>
+                {checkoutStep === "cart" && cartCount > 0 && (
                   <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">
                     {cartCount} article{cartCount > 1 ? "s" : ""}
                   </span>
                 )}
               </div>
               <button
-                onClick={() => setCartOpen(false)}
+                onClick={() => {
+                  closeCheckout();
+                  setCartOpen(false);
+                }}
                 className="p-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-500"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto">
-              {cart.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full py-16 text-center px-6">
-                  <ShoppingCart className="w-14 h-14 text-gray-200 mb-4" />
-                  <p className="text-gray-600 font-semibold mb-1">Votre panier est vide</p>
-                  <p className="text-gray-400 text-sm">
-                    Ajoutez des produits depuis le catalogue
-                  </p>
-                  <button
-                    onClick={() => setCartOpen(false)}
-                    className="mt-6 px-5 py-2.5 bg-green-600 text-white font-semibold text-sm rounded-lg hover:bg-green-700 transition-colors"
-                  >
-                    Parcourir les produits
-                  </button>
+            {/* Step bar (only during checkout steps) */}
+            {checkoutStep !== "cart" && <StepBar step={checkoutStep} />}
+
+            {/* ── STEP: CART ── */}
+            {checkoutStep === "cart" && (
+              <>
+                <div className="flex-1 overflow-y-auto">
+                  {cart.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full py-16 text-center px-6">
+                      <ShoppingCart className="w-14 h-14 text-gray-200 mb-4" />
+                      <p className="text-gray-600 font-semibold mb-1">Votre panier est vide</p>
+                      <p className="text-gray-400 text-sm">Ajoutez des produits depuis le catalogue</p>
+                      <button
+                        onClick={() => setCartOpen(false)}
+                        className="mt-6 px-5 py-2.5 bg-green-600 text-white font-semibold text-sm rounded-lg hover:bg-green-700 transition-colors"
+                      >
+                        Parcourir les produits
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="p-4 space-y-5">
+                      {cartGroups.map((group) => (
+                        <div key={group.producerId} className="border border-gray-100 rounded-xl overflow-hidden">
+                          {/* Producer header */}
+                          <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
+                            <p className="text-xs text-gray-400 uppercase tracking-wide font-semibold">Producteur</p>
+                            <p className="font-bold text-gray-900 text-sm mt-0.5">{group.producerName}</p>
+                          </div>
+
+                          {/* Items */}
+                          <div className="divide-y divide-gray-50">
+                            {group.items.map((item) => (
+                              <div key={item.productId} className="px-4 py-3 flex items-center gap-3">
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-semibold text-gray-900 text-sm truncate">{item.name}</p>
+                                  <p className="text-xs text-gray-400 mt-0.5">
+                                    {formatCurrency(item.price)} / {item.unit}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-1.5 flex-shrink-0">
+                                  <button
+                                    onClick={() => updateQuantity(item.productId, -1)}
+                                    className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                                  >
+                                    <Minus className="w-3 h-3 text-gray-600" />
+                                  </button>
+                                  <span className="text-sm font-bold w-7 text-center text-gray-900">
+                                    {item.quantity}
+                                  </span>
+                                  <button
+                                    onClick={() => updateQuantity(item.productId, 1)}
+                                    disabled={item.quantity >= item.stock}
+                                    className="w-6 h-6 rounded bg-green-100 text-green-700 hover:bg-green-200 flex items-center justify-center transition-colors disabled:opacity-40"
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    onClick={() => removeFromCart(item.productId)}
+                                    className="w-6 h-6 rounded hover:bg-red-50 text-gray-300 hover:text-red-400 flex items-center justify-center transition-colors ml-0.5"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Totals + checkout button */}
+                          <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 space-y-1.5">
+                            <div className="flex justify-between text-xs text-gray-500">
+                              <span>Sous-total</span>
+                              <span>{formatCurrency(group.subtotal)}</span>
+                            </div>
+                            <div className="flex justify-between text-xs text-gray-500">
+                              <span>Commission plateforme (5%)</span>
+                              <span>{formatCurrency(group.commission)}</span>
+                            </div>
+                            <div className="flex justify-between text-sm font-bold text-gray-900 pt-1.5 border-t border-gray-200 mt-1">
+                              <span>Total commande</span>
+                              <span className="text-green-700">{formatCurrency(group.total)}</span>
+                            </div>
+                            <button
+                              onClick={() => openCheckout(group)}
+                              className="w-full mt-3 py-2.5 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                            >
+                              Commander auprès de {group.producerName}
+                              <ArrowRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="p-4 space-y-5">
+                {cart.length > 0 && (
+                  <div className="border-t border-gray-100 px-5 py-4 flex-shrink-0">
+                    <button
+                      onClick={() => setCart([])}
+                      className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+                    >
+                      Vider le panier
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* ── STEP: DELIVERY INFO ── */}
+            {checkoutStep === "delivery" && checkoutGroup && (
+              <>
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {/* Order summary mini */}
+                  <div className="bg-green-50 border border-green-100 rounded-lg px-4 py-3 text-sm">
+                    <p className="font-semibold text-green-800">{checkoutGroup.producerName}</p>
+                    <p className="text-green-700 text-xs mt-0.5">
+                      {checkoutGroup.items.length} article{checkoutGroup.items.length > 1 ? "s" : ""} ·{" "}
+                      <strong>{formatCurrency(checkoutGroup.total)}</strong>
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-gray-600">
+                    Renseignez les informations du destinataire pour la livraison.
+                  </p>
+
                   {checkoutError && (
                     <div className="p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
                       {checkoutError}
                     </div>
                   )}
 
-                  {/* Groups by producer */}
-                  {cartGroups.map((group) => (
-                    <div
-                      key={group.producerId}
-                      className="border border-gray-100 rounded-xl overflow-hidden"
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                        Prénom *
+                      </label>
+                      <input
+                        value={delivery.firstName}
+                        onChange={(e) => setDelivery((d) => ({ ...d, firstName: e.target.value }))}
+                        className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                        placeholder="Jean"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                        Nom *
+                      </label>
+                      <input
+                        value={delivery.lastName}
+                        onChange={(e) => setDelivery((d) => ({ ...d, lastName: e.target.value }))}
+                        className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                        placeholder="Mbemba"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                      Téléphone *
+                    </label>
+                    <input
+                      value={delivery.phone}
+                      onChange={(e) => setDelivery((d) => ({ ...d, phone: e.target.value }))}
+                      className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="+242 06 000 00 00"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                      Adresse de livraison *
+                    </label>
+                    <input
+                      value={delivery.address}
+                      onChange={(e) => setDelivery((d) => ({ ...d, address: e.target.value }))}
+                      className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="Rue, quartier, numéro..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                      Ville *
+                    </label>
+                    <input
+                      value={delivery.city}
+                      onChange={(e) => setDelivery((d) => ({ ...d, city: e.target.value }))}
+                      className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="Brazzaville"
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 px-5 py-4 flex-shrink-0">
+                  <button
+                    onClick={() => { setCheckoutError(null); setCheckoutStep("billing"); }}
+                    disabled={!deliveryValid()}
+                    className="w-full py-3 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    Continuer vers la facturation <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* ── STEP: BILLING ADDRESS ── */}
+            {checkoutStep === "billing" && checkoutGroup && (
+              <>
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  <p className="text-sm text-gray-600">
+                    Choisissez l&apos;adresse de facturation pour cette commande.
+                  </p>
+
+                  {checkoutError && (
+                    <div className="p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
+                      {checkoutError}
+                    </div>
+                  )}
+
+                  {/* Choice */}
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => setBillingChoice("same")}
+                      className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${
+                        billingChoice === "same"
+                          ? "border-green-500 bg-green-50"
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
                     >
-                      {/* Producer header */}
-                      <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                        <p className="text-xs text-gray-400 uppercase tracking-wide font-semibold">
-                          Producteur
-                        </p>
-                        <p className="font-bold text-gray-900 text-sm mt-0.5">
-                          {group.producerName}
+                      <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${billingChoice === "same" ? "border-green-500 bg-green-500" : "border-gray-300"}`}>
+                        {billingChoice === "same" && <div className="w-full h-full rounded-full bg-white scale-50" />}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900 text-sm">Même adresse que la livraison</p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {delivery.firstName} {delivery.lastName} · {delivery.address}, {delivery.city}
                         </p>
                       </div>
+                    </button>
 
-                      {/* Items */}
-                      <div className="divide-y divide-gray-50">
-                        {group.items.map((item) => (
-                          <div key={item.productId} className="px-4 py-3 flex items-center gap-3">
-                            <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-gray-900 text-sm truncate">
-                                {item.name}
-                              </p>
-                              <p className="text-xs text-gray-400 mt-0.5">
-                                {formatCurrency(item.price)} / {item.unit}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-1.5 flex-shrink-0">
-                              <button
-                                onClick={() => updateQuantity(item.productId, -1)}
-                                className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
-                              >
-                                <Minus className="w-3 h-3 text-gray-600" />
-                              </button>
-                              <span className="text-sm font-bold w-7 text-center text-gray-900">
-                                {item.quantity}
-                              </span>
-                              <button
-                                onClick={() => updateQuantity(item.productId, 1)}
-                                disabled={item.quantity >= item.stock}
-                                className="w-6 h-6 rounded bg-green-100 text-green-700 hover:bg-green-200 flex items-center justify-center transition-colors disabled:opacity-40"
-                              >
-                                <Plus className="w-3 h-3" />
-                              </button>
-                              <button
-                                onClick={() => removeFromCart(item.productId)}
-                                className="w-6 h-6 rounded hover:bg-red-50 text-gray-300 hover:text-red-400 flex items-center justify-center transition-colors ml-0.5"
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
+                    <button
+                      onClick={() => setBillingChoice("different")}
+                      className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${
+                        billingChoice === "different"
+                          ? "border-green-500 bg-green-50"
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                    >
+                      <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${billingChoice === "different" ? "border-green-500 bg-green-500" : "border-gray-300"}`}>
+                        {billingChoice === "different" && <div className="w-full h-full rounded-full bg-white scale-50" />}
                       </div>
+                      <div>
+                        <p className="font-semibold text-gray-900 text-sm">Utiliser une adresse différente</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Je renseigne une adresse de facturation distincte</p>
+                      </div>
+                    </button>
+                  </div>
 
-                      {/* Totals + checkout */}
-                      <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 space-y-1.5">
-                        <div className="flex justify-between text-xs text-gray-500">
-                          <span>Sous-total</span>
-                          <span>{formatCurrency(group.subtotal)}</span>
+                  {/* Different billing form */}
+                  {billingChoice === "different" && (
+                    <div className="space-y-3 pt-1">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                            Prénom *
+                          </label>
+                          <input
+                            value={billing.firstName}
+                            onChange={(e) => setBilling((b) => ({ ...b, firstName: e.target.value }))}
+                            className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                            placeholder="Prénom"
+                          />
                         </div>
-                        <div className="flex justify-between text-xs text-gray-500">
-                          <span>Commission plateforme (5%)</span>
-                          <span>{formatCurrency(group.commission)}</span>
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                            Nom *
+                          </label>
+                          <input
+                            value={billing.lastName}
+                            onChange={(e) => setBilling((b) => ({ ...b, lastName: e.target.value }))}
+                            className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                            placeholder="Nom"
+                          />
                         </div>
-                        <div className="flex justify-between text-sm font-bold text-gray-900 pt-1.5 border-t border-gray-200 mt-1">
-                          <span>Total commande</span>
-                          <span className="text-green-700">{formatCurrency(group.total)}</span>
-                        </div>
-                        <button
-                          onClick={() => checkout(group)}
-                          disabled={checkoutLoading === group.producerId}
-                          className="w-full mt-3 py-2.5 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
-                        >
-                          {checkoutLoading === group.producerId ? (
-                            <>
-                              <Loader2 className="w-4 h-4 animate-spin" /> Traitement...
-                            </>
-                          ) : (
-                            <>
-                              Passer la commande{" "}
-                              <ArrowRight className="w-4 h-4" />
-                            </>
-                          )}
-                        </button>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                          Adresse *
+                        </label>
+                        <input
+                          value={billing.address}
+                          onChange={(e) => setBilling((b) => ({ ...b, address: e.target.value }))}
+                          className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                          placeholder="Rue, quartier..."
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                          Ville *
+                        </label>
+                        <input
+                          value={billing.city}
+                          onChange={(e) => setBilling((b) => ({ ...b, city: e.target.value }))}
+                          className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                          placeholder="Pointe-Noire"
+                        />
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  )}
 
-            {/* Footer */}
-            {cart.length > 0 && (
-              <div className="border-t border-gray-100 px-5 py-4 flex-shrink-0">
-                <button
-                  onClick={() => setCart([])}
-                  className="text-xs text-gray-400 hover:text-red-500 transition-colors"
-                >
-                  Vider le panier
-                </button>
-              </div>
+                  {/* Order summary */}
+                  <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-1.5">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                      Récapitulatif
+                    </p>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>Sous-total</span>
+                      <span>{formatCurrency(checkoutGroup.subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>Commission (5%)</span>
+                      <span>{formatCurrency(checkoutGroup.commission)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm font-bold text-gray-900 pt-2 border-t border-gray-200">
+                      <span>Total</span>
+                      <span className="text-green-700">{formatCurrency(checkoutGroup.total)}</span>
+                    </div>
+                  </div>
+
+                  {/* Delivery recap */}
+                  <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100 text-sm">
+                    <Truck className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-blue-800">
+                        {delivery.firstName} {delivery.lastName}
+                      </p>
+                      <p className="text-blue-600 text-xs">{delivery.address}, {delivery.city}</p>
+                      <p className="text-blue-600 text-xs">{delivery.phone}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 px-5 py-4 flex-shrink-0">
+                  <button
+                    onClick={submitOrder}
+                    disabled={checkoutLoading || !billingValid()}
+                    className="w-full py-3 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+                  >
+                    {checkoutLoading ? (
+                      <><Loader2 className="w-4 h-4 animate-spin" /> Traitement...</>
+                    ) : (
+                      <><User className="w-4 h-4" /> Confirmer la commande</>
+                    )}
+                  </button>
+                </div>
+              </>
             )}
           </div>
         </>
