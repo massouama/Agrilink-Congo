@@ -109,7 +109,9 @@ async function OrderListContent({ searchParams }: { searchParams: SearchParams }
               {orders.map((order) => (
                 <tr key={order.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 font-mono text-xs font-medium text-gray-900">
-                    {order.orderNumber}
+                    <Link href={`/dashboard/orders/${order.id}`} className="hover:text-green-700 hover:underline">
+                      {order.orderNumber}
+                    </Link>
                   </td>
                   <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
                     {formatDate(order.createdAt)}

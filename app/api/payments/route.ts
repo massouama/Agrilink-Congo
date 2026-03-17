@@ -166,6 +166,8 @@ export async function GET(req: NextRequest) {
       ? {}
       : session.user.role === "BUYER"
       ? { payerId: session.user.id }
+      : session.user.role === "PRODUCER"
+      ? { invoice: { producerId: session.user.id } }
       : { id: "NONE" };
 
   const where = {

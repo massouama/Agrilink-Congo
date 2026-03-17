@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ProfileEditForm } from "./profile-edit-form";
+import { TwoFactorForm } from "./two-factor-form";
 import {
   User,
   Mail,
@@ -190,6 +191,12 @@ export default async function ProfilePage() {
             }}
           />
         </div>
+      </div>
+
+      {/* Security: 2FA */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="text-sm font-semibold text-gray-700 mb-4">Sécurité du compte</h3>
+        <TwoFactorForm />
       </div>
 
       {/* Account info */}

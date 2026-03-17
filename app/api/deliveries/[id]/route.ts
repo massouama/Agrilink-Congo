@@ -95,6 +95,42 @@ export async function PATCH(
   }
 
   const body = await req.json();
+
+  // Admin-only: assign transporter
+  if (role === "ADMIN" && body.transporterId !== undefined) {
+    const transporterId: string | null = body.transporterId;
+
+    const assignedDelivery = await prisma.$transaction(async (tx) => {
+      const updated = await tx.delivery.update({
+        where: { id: params.id },
+        data: {
+          transporterId: transporterId || null,
+          // If currently UNASSIGNED and we're adding a transporter, move to ASSIGNED
+          ...(transporterId && delivery.status === "UNASSIGNED" && { status: "ASSIGNED" }),
+          // If removing transporter, revert to UNASSIGNED
+          ...(!transporterId && { status: "UNASSIGNED" }),
+        },
+      });
+
+      await tx.statusHistory.create({
+        data: {
+          entityType: EntityType.DELIVERY,
+          entityId: params.id,
+          oldStatus: delivery.status,
+          newStatus: updated.status,
+          changedByUserId: userId,
+          note: transporterId
+            ? `Transporteur assigné par l'administrateur`
+            : `Transporteur retiré par l'administrateur`,
+        },
+      });
+
+      return updated;
+    });
+
+    return NextResponse.json({ delivery: assignedDelivery });
+  }
+
   const newStatus = body.status as DeliveryStatus;
   const note = body.note as string | undefined;
 

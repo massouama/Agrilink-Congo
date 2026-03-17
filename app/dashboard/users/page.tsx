@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
 import { Users, ShieldAlert } from "lucide-react";
+import { UserActions } from "./user-actions";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -123,6 +124,7 @@ async function UserListContent({ searchParams }: { searchParams: SearchParams })
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Ville</th>
                 <th className="text-center px-4 py-3 font-medium text-gray-600">Commandes</th>
                 <th className="text-left px-4 py-3 font-medium text-gray-600">Inscrit le</th>
+                <th className="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -163,6 +165,16 @@ async function UserListContent({ searchParams }: { searchParams: SearchParams })
                   </td>
                   <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
                     {formatDate(user.createdAt)}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {user.role !== "ADMIN" && (
+                      <UserActions
+                        userId={user.id}
+                        currentStatus={user.status}
+                        currentRole={user.role}
+                        userName={user.name}
+                      />
+                    )}
                   </td>
                 </tr>
               ))}

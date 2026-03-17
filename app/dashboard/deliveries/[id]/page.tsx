@@ -106,6 +106,12 @@ export default function DeliveryDetailPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // Admin: transporter assignment
+  const [transporters, setTransporters] = useState<{ id: string; name: string; phone: string | null }[]>([]);
+  const [selectedTransporterId, setSelectedTransporterId] = useState("");
+  const [assignLoading, setAssignLoading] = useState(false);
+  const [assignSuccess, setAssignSuccess] = useState<string | null>(null);
+
   const isTransporter = session?.user?.role === "TRANSPORTER";
   const isAdmin = session?.user?.role === "ADMIN";
   const isMyDelivery = delivery?.transporterId === session?.user?.id;
@@ -116,11 +122,46 @@ export default function DeliveryDetailPage() {
       .then((r) => r.json())
       .then((data) => {
         if (data.error) setError(data.error);
-        else setDelivery(data.delivery);
+        else {
+          setDelivery(data.delivery);
+          setSelectedTransporterId(data.delivery?.transporterId ?? "");
+        }
       })
       .catch(() => setError("Impossible de charger la livraison"))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // Load transporters for admin
+  useEffect(() => {
+    if (session?.user?.role !== "ADMIN") return;
+    fetch("/api/users?role=TRANSPORTER&status=ACTIVE&limit=100")
+      .then((r) => r.json())
+      .then((data) => setTransporters(data.users ?? []))
+      .catch(() => {});
+  }, [session?.user?.role]);
+
+  async function assignTransporter() {
+    if (!delivery) return;
+    setAssignLoading(true);
+    setActionError(null);
+    setAssignSuccess(null);
+    try {
+      const res = await fetch(`/api/deliveries/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transporterId: selectedTransporterId || null }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Erreur");
+      setDelivery((prev) => prev ? { ...prev, status: data.delivery.status, transporterId: selectedTransporterId || null } : prev);
+      setAssignSuccess(selectedTransporterId ? "Transporteur assigné." : "Transporteur retiré.");
+      setTimeout(() => setAssignSuccess(null), 4000);
+    } catch (e: unknown) {
+      setActionError(e instanceof Error ? e.message : "Erreur inconnue");
+    } finally {
+      setAssignLoading(false);
+    }
+  }
 
   async function updateStatus(newStatus: string) {
     setActionLoading(true);
@@ -206,6 +247,48 @@ export default function DeliveryDetailPage() {
           </p>
         </div>
       </div>
+
+      {/* ─── ADMIN: ASSIGN TRANSPORTER ─────────────────────────────────── */}
+      {isAdmin && (
+        <Card className="border-green-200 bg-green-50/40">
+          <CardContent className="p-5">
+            <p className="text-xs font-bold text-green-700 uppercase tracking-wide mb-3">
+              Assignation du transporteur
+            </p>
+            {assignSuccess && (
+              <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm mb-3">
+                <CheckCircle className="w-4 h-4" /> {assignSuccess}
+              </div>
+            )}
+            <div className="flex items-center gap-3 flex-wrap">
+              <select
+                value={selectedTransporterId}
+                onChange={(e) => setSelectedTransporterId(e.target.value)}
+                className="flex-1 min-w-[200px] border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+              >
+                <option value="">— Aucun transporteur —</option>
+                {transporters.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}{t.phone ? ` · ${t.phone}` : ""}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={assignTransporter}
+                disabled={assignLoading}
+                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
+              >
+                {assignLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <ChevronRight className="w-4 h-4" />
+                )}
+                Valider
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* ─── TRANSPORTER ACTION PANEL ──────────────────────────────────── */}
       {canAct && !isTerminal && (

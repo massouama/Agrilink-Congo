@@ -57,6 +57,12 @@ const navItems: NavItem[] = [
     roles: ["BUYER", "ADMIN"],
   },
   {
+    label: "Mes produits",
+    href: "/dashboard/my-products",
+    icon: <Package className="w-4 h-4" />,
+    roles: ["PRODUCER"],
+  },
+  {
     label: "Commandes",
     href: "/dashboard/orders",
     icon: <ShoppingCart className="w-4 h-4" />,
