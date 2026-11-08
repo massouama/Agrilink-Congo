@@ -1,8 +1,8 @@
-import { NextAuthOptions } from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
+import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { AccountStatus, UserRole } from "@prisma/client";
+import type { AccountStatus, UserRole } from "@prisma/client";
 
 declare module "next-auth" {
   interface User {
@@ -29,10 +29,9 @@ declare module "next-auth/jwt" {
   }
 }
 
-export const authOptions: NextAuthOptions = {
+export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
-    CredentialsProvider({
-      name: "Credentials",
+    Credentials({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Mot de passe", type: "password" },
@@ -43,27 +42,28 @@ export const authOptions: NextAuthOptions = {
         }
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+          where: { email: credentials.email as string },
         });
 
         if (!user) {
           throw new Error("Identifiants invalides");
         }
 
-        const isValidPassword = await bcrypt.compare(credentials.password, user.password);
+        const isValidPassword = await bcrypt.compare(
+          credentials.password as string,
+          user.password
+        );
         if (!isValidPassword) {
           throw new Error("Identifiants invalides");
         }
 
-        if (user.status === AccountStatus.SUSPENDED) {
+        if (user.status === "SUSPENDED") {
           throw new Error("Compte suspendu. Contactez l'administrateur.");
         }
-
-        if (user.status === AccountStatus.DISABLED) {
+        if (user.status === "DISABLED") {
           throw new Error("Compte désactivé.");
         }
-
-        if (user.status === AccountStatus.REJECTED) {
+        if (user.status === "REJECTED") {
           throw new Error("Compte rejeté.");
         }
 
@@ -81,8 +81,8 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = user.role;
-        token.status = user.status;
+        token.role = (user as { role: UserRole }).role;
+        token.status = (user as { status: AccountStatus }).status;
       }
       return token;
     },
@@ -101,7 +101,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 30 * 24 * 60 * 60,
   },
-  secret: process.env.NEXTAUTH_SECRET,
-};
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
+});

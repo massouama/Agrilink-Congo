@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewInvoice, canChangeInvoiceStatus } from "@/lib/permissions";
 import { isValidInvoiceTransition } from "@/lib/status-transitions";
@@ -13,14 +12,15 @@ const statusUpdateSchema = z.object({
 });
 
 // PATCH /api/invoices/[id]/status
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const invoice = await prisma.invoice.findUnique({
-    where: { id: params.id },
+    where: { id },
     select: { id: true, status: true, buyerId: true, producerId: true, dueAt: true },
   });
 
@@ -56,7 +56,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const updated = await prisma.$transaction(async (tx) => {
     const inv = await tx.invoice.update({
-      where: { id: params.id },
+      where: { id },
       data: { status: newStatus },
     });
 

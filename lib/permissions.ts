@@ -96,3 +96,14 @@ export function buildOrderFilters(session: Session) {
   if (role === UserRole.PRODUCER) return { producerId: userId };
   return { id: "NONE" };
 }
+
+export function buildDeliveryFilters(session: Session) {
+  const userId = session.user.id;
+  const role = session.user.role;
+
+  if (role === UserRole.ADMIN) return {};
+  if (role === UserRole.TRANSPORTER) return { transporterId: userId };
+  if (role === UserRole.BUYER) return { order: { buyerId: userId } };
+  if (role === UserRole.PRODUCER) return { order: { producerId: userId } };
+  return { id: "NONE" };
+}

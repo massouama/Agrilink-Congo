@@ -1,27 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { EntityType } from "@prisma/client";
 
 // GET /api/status-history/[entityType]/[entityId]
 export async function GET(
   req: NextRequest,
-  { params }: { params: { entityType: string; entityId: string } }
+  { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { entityType, entityId } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
-  const entityType = params.entityType.toUpperCase() as EntityType;
+  const entityType = entityType.toUpperCase() as EntityType;
   const validTypes = Object.values(EntityType);
   if (!validTypes.includes(entityType)) {
     return NextResponse.json({ error: "Type d'entité invalide" }, { status: 400 });
   }
 
   // Verify access based on entity type
-  const entityId = params.entityId;
+  const entityId = entityId;
 
   if (entityType === EntityType.INVOICE) {
     const invoice = await prisma.invoice.findUnique({

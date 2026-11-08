@@ -77,7 +77,7 @@ export function InvoiceTable({
           <tr className="border-b border-gray-100 bg-gray-50">
             {headerCell("N° Facture", "invoiceNumber")}
             {headerCell("Commande")}
-            {showBuyer && headerCell("Acheteur")}
+            {showBuyer && headerCell("Client")}
             {showProducer && headerCell("Producteur")}
             {headerCell("Date", "issuedAt")}
             {headerCell("Échéance", "dueAt")}

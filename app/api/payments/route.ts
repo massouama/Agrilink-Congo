@@ -1,22 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canRegisterPayment } from "@/lib/permissions";
 import { PaymentStatus, InvoiceStatus, EntityType } from "@prisma/client";
+import { sendPaymentConfirmationEmail } from "@/lib/email";
 import { z } from "zod";
 
 const createPaymentSchema = z.object({
   invoiceId: z.string().min(1),
   amount: z.number().positive(),
-  paymentMethod: z.enum(["Mobile Money", "Virement bancaire", "Espèces", "Chèque", "Autre"]),
+  paymentMethod: z.enum([
+    "Airtel Money",
+    "Orange Money",
+    "MTN Mobile Money",
+    "Flutterwave",
+    "Stripe",
+    "Virement bancaire",
+    "Virement SWIFT",
+    "Espèces",
+    "Chèque",
+    "Autre",
+  ]),
   transactionReference: z.string().optional(),
   notes: z.string().optional(),
 });
 
 // POST /api/payments - Register a payment
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
@@ -31,7 +42,10 @@ export async function POST(req: NextRequest) {
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
-    include: { order: true },
+    include: {
+      order: { select: { orderNumber: true } },
+      buyer: { select: { name: true, email: true } },
+    },
   });
 
   if (!invoice) {
@@ -117,12 +131,26 @@ export async function POST(req: NextRequest) {
     return { payment, invoice: updatedInvoice };
   });
 
+  // Send confirmation email to buyer (non-blocking)
+  sendPaymentConfirmationEmail({
+    buyerName: invoice.buyer.name,
+    buyerEmail: invoice.buyer.email,
+    orderNumber: invoice.order.orderNumber,
+    invoiceNumber: invoice.invoiceNumber,
+    amount,
+    currency: invoice.currency,
+    paymentMethod,
+    transactionReference,
+    isFullyPaid,
+    remainingAmount: isFullyPaid ? 0 : remaining - amount,
+  });
+
   return NextResponse.json(result, { status: 201 });
 }
 
 // GET /api/payments - List payments
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
@@ -137,6 +165,8 @@ export async function GET(req: NextRequest) {
       ? {}
       : session.user.role === "BUYER"
       ? { payerId: session.user.id }
+      : session.user.role === "PRODUCER"
+      ? { invoice: { producerId: session.user.id } }
       : { id: "NONE" };
 
   const where = {
