@@ -14,14 +14,13 @@ const statusUpdateSchema = z.object({
 // PATCH /api/invoices/[id]/status
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const invoice = await prisma.invoice.findUnique({
-    where: { id: id },
+    where: { id },
     select: { id: true, status: true, buyerId: true, producerId: true, dueAt: true },
   });
 
@@ -57,7 +56,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const updated = await prisma.$transaction(async (tx) => {
     const inv = await tx.invoice.update({
-      where: { id: id },
+      where: { id },
       data: { status: newStatus },
     });
 

@@ -23,14 +23,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const delivery = await prisma.delivery.findUnique({
-    where: { id: id },
+    where: { id },
     include: {
       order: {
         include: {
@@ -68,14 +67,13 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const delivery = await prisma.delivery.findUnique({
-    where: { id: id },
+    where: { id },
     select: {
       id: true,
       status: true,
@@ -105,7 +103,7 @@ export async function PATCH(
 
     const assignedDelivery = await prisma.$transaction(async (tx) => {
       const updated = await tx.delivery.update({
-        where: { id: id },
+        where: { id },
         data: {
           transporterId: transporterId || null,
           // If currently UNASSIGNED and we're adding a transporter, move to ASSIGNED
@@ -155,7 +153,7 @@ export async function PATCH(
   const now = new Date();
   const updatedDelivery = await prisma.$transaction(async (tx) => {
     const updated = await tx.delivery.update({
-      where: { id: id },
+      where: { id },
       data: {
         status: newStatus,
         ...(newStatus === "PICKUP_IN_PROGRESS" && { pickedUpAt: now }),
@@ -200,7 +198,7 @@ export async function PATCH(
           // Update transporterFee on delivery if not already set
           if (Number(delivery.transporterFee) === 0) {
             await tx.delivery.update({
-              where: { id: id },
+              where: { id },
               data: { transporterFee },
             });
           }

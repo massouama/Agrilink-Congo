@@ -8,14 +8,13 @@ import { InvoicePDFDocument } from "@/lib/pdf";
 // GET /api/invoices/[id]/pdf - Download invoice PDF
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const invoice = await prisma.invoice.findUnique({
-    where: { id: id },
+    where: { id },
     include: {
       buyer: true,
       producer: true,

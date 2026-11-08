@@ -6,14 +6,13 @@ import { canViewInvoice } from "@/lib/permissions";
 // GET /api/invoices/[id] - Get invoice detail
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const invoice = await prisma.invoice.findUnique({
-    where: { id: id },
+    where: { id },
     include: {
       buyer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true, country: true } },
       producer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true, country: true } },

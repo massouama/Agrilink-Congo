@@ -17,7 +17,6 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
@@ -32,7 +31,7 @@ export async function PATCH(
   }
 
   const payout = await db.transporterPayout.findUnique({
-    where: { id: id },
+    where: { id },
   });
 
   if (!payout) {
@@ -48,7 +47,7 @@ export async function PATCH(
   const { status, paymentMethod, reference, notes } = parsed.data;
 
   const updated = await db.transporterPayout.update({
-    where: { id: id },
+    where: { id },
     data: {
       status: status as PayoutStatus,
       ...(paymentMethod && { paymentMethod }),
@@ -71,7 +70,6 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
@@ -83,7 +81,7 @@ export async function GET(
   }
 
   const payout = await db2.transporterPayout.findUnique({
-    where: { id: id },
+    where: { id },
     include: {
       transporter: { select: { id: true, name: true, email: true, phone: true } },
       delivery: {

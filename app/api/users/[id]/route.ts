@@ -17,14 +17,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user || !isAdmin(session)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: id },
+    where: { id },
     select: {
       id: true,
       name: true,
@@ -62,14 +61,13 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user || !isAdmin(session)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: id },
+    where: { id },
     select: { id: true, role: true, status: true, name: true },
   });
 
@@ -101,7 +99,7 @@ export async function PATCH(
 
   const updated = await prisma.$transaction(async (tx) => {
     const u = await tx.user.update({
-      where: { id: id },
+      where: { id },
       data: {
         ...(status && { status }),
         ...(role && { role }),

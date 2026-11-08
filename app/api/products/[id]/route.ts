@@ -31,14 +31,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const product = await prisma.product.findUnique({
-    where: { id: id },
+    where: { id },
     include: { producer: { select: { id: true, name: true, city: true } } },
   });
 
@@ -50,7 +49,6 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
   const { id } = await params;
   const session = await auth();
   if (!session?.user) {
@@ -70,7 +68,7 @@ export async function PUT(
   }
 
   const updated = await prisma.product.update({
-    where: { id: id },
+    where: { id },
     data: parsed.data,
     include: { producer: { select: { id: true, name: true, city: true } } },
   });
@@ -82,7 +80,6 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
   const { id } = await params;
   const session = await auth();
   if (!session?.user) {
@@ -101,7 +98,7 @@ export async function PATCH(
   // Allow stock-only update (no status needed)
   if (body.stock !== undefined && newStatus === undefined) {
     const updated = await prisma.product.update({
-      where: { id: id },
+      where: { id },
       data: { stock: parseInt(body.stock) },
     });
     return NextResponse.json({ product: updated });
@@ -113,7 +110,7 @@ export async function PATCH(
   }
 
   const updated = await prisma.product.update({
-    where: { id: id },
+    where: { id },
     data: { status: newStatus },
   });
 
@@ -124,7 +121,6 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
   const { id } = await params;
   const session = await auth();
   if (!session?.user) {
@@ -145,6 +141,6 @@ export async function DELETE(
     );
   }
 
-  await prisma.product.delete({ where: { id: id } });
+  await prisma.product.delete({ where: { id } });
   return NextResponse.json({ success: true });
 }

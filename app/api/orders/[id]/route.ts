@@ -6,14 +6,13 @@ import { canViewOrder } from "@/lib/permissions";
 // GET /api/orders/[id]
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const order = await prisma.order.findUnique({
-    where: { id: id },
+    where: { id },
     include: {
       buyer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true } },
       producer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true } },
