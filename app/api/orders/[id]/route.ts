@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/permissions";
 
 // GET /api/orders/[id]
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const order = await prisma.order.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     include: {
       buyer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true } },
       producer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true } },

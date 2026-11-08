@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/permissions";
 import { UserRole, AccountStatus } from "@prisma/client";
@@ -44,7 +42,7 @@ interface SearchParams {
 }
 
 async function UserListContent({ searchParams }: { searchParams: SearchParams }) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session || !isAdmin(session)) {
     redirect("/dashboard");
   }
@@ -210,7 +208,7 @@ async function UserListContent({ searchParams }: { searchParams: SearchParams })
 }
 
 export default async function UsersPage({ searchParams }: { searchParams: SearchParams }) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session || !isAdmin(session)) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">

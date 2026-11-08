@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildDeliveryFilters } from "@/lib/permissions";
 import { DeliveryStatus } from "@prisma/client";
@@ -32,7 +30,7 @@ interface SearchParams {
 }
 
 async function DeliveryListContent({ searchParams }: { searchParams: SearchParams }) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session) return null;
 
   const roleFilter = buildDeliveryFilters(session);

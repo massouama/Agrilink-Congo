@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ProductStatus } from "@prisma/client";
 import { z } from "zod";
@@ -29,15 +28,17 @@ async function getProductAndCheckOwner(
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const product = await prisma.product.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     include: { producer: { select: { id: true, name: true, city: true } } },
   });
 
@@ -47,15 +48,17 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const { product, forbidden } = await getProductAndCheckOwner(
-    params.id, session.user.id, session.user.role
+    id, session.user.id, session.user.role
   );
   if (!product) return NextResponse.json({ error: "Produit introuvable" }, { status: 404 });
   if (forbidden) return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
@@ -67,7 +70,7 @@ export async function PUT(
   }
 
   const updated = await prisma.product.update({
-    where: { id: params.id },
+    where: { id: id },
     data: parsed.data,
     include: { producer: { select: { id: true, name: true, city: true } } },
   });
@@ -77,15 +80,17 @@ export async function PUT(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const { product, forbidden } = await getProductAndCheckOwner(
-    params.id, session.user.id, session.user.role
+    id, session.user.id, session.user.role
   );
   if (!product) return NextResponse.json({ error: "Produit introuvable" }, { status: 404 });
   if (forbidden) return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
@@ -96,7 +101,7 @@ export async function PATCH(
   // Allow stock-only update (no status needed)
   if (body.stock !== undefined && newStatus === undefined) {
     const updated = await prisma.product.update({
-      where: { id: params.id },
+      where: { id: id },
       data: { stock: parseInt(body.stock) },
     });
     return NextResponse.json({ product: updated });
@@ -108,7 +113,7 @@ export async function PATCH(
   }
 
   const updated = await prisma.product.update({
-    where: { id: params.id },
+    where: { id: id },
     data: { status: newStatus },
   });
 
@@ -117,15 +122,17 @@ export async function PATCH(
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const { product, forbidden } = await getProductAndCheckOwner(
-    params.id, session.user.id, session.user.role
+    id, session.user.id, session.user.role
   );
   if (!product) return NextResponse.json({ error: "Produit introuvable" }, { status: 404 });
   if (forbidden) return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
@@ -138,6 +145,6 @@ export async function DELETE(
     );
   }
 
-  await prisma.product.delete({ where: { id: params.id } });
+  await prisma.product.delete({ where: { id: id } });
   return NextResponse.json({ success: true });
 }

@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewInvoice } from "@/lib/permissions";
 import { notFound, redirect } from "next/navigation";
@@ -24,13 +22,14 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Détail facture" };
 
-export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
+export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const session = await auth();
   if (!session) redirect("/auth/login");
 
   const [invoice, statusHistory] = await Promise.all([
     prisma.invoice.findUnique({
-      where: { id: params.id },
+      where: { id: id },
       include: {
         buyer: true,
         producer: true,
@@ -52,7 +51,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
       },
     }),
     prisma.statusHistory.findMany({
-      where: { entityType: EntityType.INVOICE, entityId: params.id },
+      where: { entityType: EntityType.INVOICE, entityId: id },
       include: {
         changedBy: { select: { id: true, name: true, role: true } },
       },

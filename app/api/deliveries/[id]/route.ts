@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DeliveryStatus, EntityType, PayoutStatus } from "@prisma/client";
 
@@ -21,15 +20,17 @@ const ALL_STATUSES = Object.values(DeliveryStatus);
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const delivery = await prisma.delivery.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     include: {
       order: {
         include: {
@@ -64,15 +65,17 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const delivery = await prisma.delivery.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     select: {
       id: true,
       status: true,
@@ -102,7 +105,7 @@ export async function PATCH(
 
     const assignedDelivery = await prisma.$transaction(async (tx) => {
       const updated = await tx.delivery.update({
-        where: { id: params.id },
+        where: { id: id },
         data: {
           transporterId: transporterId || null,
           // If currently UNASSIGNED and we're adding a transporter, move to ASSIGNED
@@ -115,7 +118,7 @@ export async function PATCH(
       await tx.statusHistory.create({
         data: {
           entityType: EntityType.DELIVERY,
-          entityId: params.id,
+          entityId: id,
           oldStatus: delivery.status,
           newStatus: updated.status,
           changedByUserId: userId,
@@ -152,7 +155,7 @@ export async function PATCH(
   const now = new Date();
   const updatedDelivery = await prisma.$transaction(async (tx) => {
     const updated = await tx.delivery.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         status: newStatus,
         ...(newStatus === "PICKUP_IN_PROGRESS" && { pickedUpAt: now }),
@@ -163,7 +166,7 @@ export async function PATCH(
     await tx.statusHistory.create({
       data: {
         entityType: EntityType.DELIVERY,
-        entityId: params.id,
+        entityId: id,
         oldStatus: delivery.status,
         newStatus,
         changedByUserId: userId,
@@ -180,24 +183,24 @@ export async function PATCH(
 
       if (transporterFee > 0) {
         const existingPayout = await tx.transporterPayout.findUnique({
-          where: { deliveryId: params.id },
+          where: { deliveryId: id },
         });
         if (!existingPayout) {
           await tx.transporterPayout.create({
             data: {
-              deliveryId: params.id,
+              deliveryId: id,
               transporterId: delivery.transporterId,
               amount: transporterFee,
               currency: delivery.order.currency ?? "XAF",
               status: PayoutStatus.PENDING,
-              notes: `Rémunération pour la livraison ${params.id}`,
+              notes: `Rémunération pour la livraison ${id}`,
             },
           });
 
           // Update transporterFee on delivery if not already set
           if (Number(delivery.transporterFee) === 0) {
             await tx.delivery.update({
-              where: { id: params.id },
+              where: { id: id },
               data: { transporterFee },
             });
           }

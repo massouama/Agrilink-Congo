@@ -1,6 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { CheckoutPaymentForm } from "./checkout-payment-form";
@@ -21,15 +19,16 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Confirmation de commande" };
 
 interface PageProps {
-  params: { orderId: string };
+  params: Promise<{ orderId: string }>;
 }
 
 export default async function CheckoutPage({ params }: PageProps) {
-  const session = await getServerSession(authOptions);
+  const { orderId } = await params;
+  const session = await auth();
   if (!session?.user) redirect("/auth/login");
 
   const order = await prisma.order.findUnique({
-    where: { id: params.orderId },
+    where: { id: orderId },
     include: {
       buyer: { select: { id: true, name: true, email: true } },
       producer: { select: { id: true, name: true, city: true } },

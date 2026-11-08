@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PaymentStatus } from "@prisma/client";
 import { StatusBadge } from "@/components/status/status-badge";
@@ -30,7 +28,7 @@ interface SearchParams {
 }
 
 async function PaymentListContent({ searchParams }: { searchParams: SearchParams }) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session) return null;
 
   const status = searchParams.status as PaymentStatus | undefined;
@@ -43,6 +41,8 @@ async function PaymentListContent({ searchParams }: { searchParams: SearchParams
       ? {}
       : session.user.role === "BUYER"
       ? { payerId: session.user.id }
+      : session.user.role === "PRODUCER"
+      ? { invoice: { producerId: session.user.id } }
       : { id: "NONE" };
 
   const where = {

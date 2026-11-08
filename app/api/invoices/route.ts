@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildInvoiceFilters } from "@/lib/permissions";
 import { InvoiceStatus, EntityType } from "@prisma/client";
@@ -16,7 +15,7 @@ const createInvoiceSchema = z.object({
 
 // GET /api/invoices - List invoices with filters
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
@@ -98,7 +97,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/invoices - Create invoice from order
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }

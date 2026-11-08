@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/permissions";
 import { ORDER_TRANSITIONS } from "@/lib/status-transitions";
@@ -81,13 +79,14 @@ const STATUS_TRANSITIONS: Record<
 export default async function OrderDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) redirect("/auth/login");
 
   const order = await prisma.order.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: {
       buyer: { select: { id: true, name: true, email: true, phone: true, address: true, city: true } },
       producer: { select: { id: true, name: true, email: true, phone: true, city: true } },
@@ -419,7 +418,7 @@ export default async function OrderDetailPage({
                 </div>
                 <div className="flex items-center gap-1.5 mt-2">
                   <Link
-                    href={`/dashboard/checkout/${order.invoice.id}`}
+                    href={`/dashboard/checkout/${order.id}`}
                     className="inline-flex items-center gap-1.5 text-xs text-green-600 hover:text-green-700 font-medium"
                   >
                     Payer <ArrowRight className="w-3 h-3" />

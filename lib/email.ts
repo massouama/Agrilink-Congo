@@ -1,9 +1,7 @@
-/**
- * Email utility for Agrilink Congo
- * Requires SMTP configuration via environment variables:
- *   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM
- * Also requires: npm install nodemailer @types/nodemailer
- */
+import { Resend } from "resend";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+const FROM = process.env.EMAIL_FROM ?? "Agrilink Congo <noreply@agrilink-congo.com>";
 
 export interface OrderConfirmationData {
   buyerName: string;
@@ -21,11 +19,11 @@ export interface OrderConfirmationData {
   totalAmount: number;
   currency: string;
   deliveryInfo?: {
-    firstName: string;
-    lastName: string;
-    address: string;
-    city: string;
-    phone: string;
+    firstName?: string;
+    lastName?: string;
+    address?: string;
+    city?: string;
+    phone?: string;
   };
 }
 
@@ -73,35 +71,8 @@ function baseHtml(title: string, body: string) {
 </html>`;
 }
 
-async function getTransporter() {
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return null;
-
-  // Dynamic import so the app doesn't crash if nodemailer isn't installed yet
-  let nodemailer: typeof import("nodemailer") | null = null;
-  try {
-    nodemailer = await import("nodemailer");
-  } catch {
-    console.warn("[Email] nodemailer not installed. Run: npm install nodemailer");
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMTP_PORT ?? "587"),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
-}
-
-const FROM = () =>
-  process.env.SMTP_FROM
-    ? `"Agrilink Congo" <${process.env.SMTP_FROM}>`
-    : `"Agrilink Congo" <${process.env.SMTP_USER ?? "noreply@agrilink-congo.com"}>`;
-
-/** Send order confirmation email to the buyer after a successful order. */
 export async function sendOrderConfirmationEmail(data: OrderConfirmationData): Promise<void> {
-  const transporter = await getTransporter();
-  if (!transporter) return;
+  if (!process.env.RESEND_API_KEY) return;
 
   try {
     const rows = data.items
@@ -120,9 +91,9 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationData): P
       ? `<div style="margin-top:24px;padding:16px;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;">
           <p style="margin:0 0 6px;font-weight:600;color:#166534;font-size:14px;">📦 Adresse de livraison</p>
           <p style="margin:0;color:#374151;font-size:14px;">
-            ${data.deliveryInfo.firstName} ${data.deliveryInfo.lastName}<br>
-            ${data.deliveryInfo.address}, ${data.deliveryInfo.city}<br>
-            Tél : ${data.deliveryInfo.phone}
+            ${data.deliveryInfo.firstName ?? ""} ${data.deliveryInfo.lastName ?? ""}<br>
+            ${data.deliveryInfo.address ?? ""}, ${data.deliveryInfo.city ?? ""}<br>
+            Tél : ${data.deliveryInfo.phone ?? ""}
           </p>
         </div>`
       : "";
@@ -168,8 +139,8 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationData): P
         Vous serez notifié à chaque étape de votre commande. Connectez-vous sur votre tableau de bord pour suivre l'avancement.
       </p>`;
 
-    await transporter.sendMail({
-      from: FROM(),
+    await resend.emails.send({
+      from: FROM,
       to: data.buyerEmail,
       subject: `✅ Commande ${data.orderNumber} confirmée – Agrilink Congo`,
       html: baseHtml("Confirmation de commande", body),
@@ -179,10 +150,8 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationData): P
   }
 }
 
-/** Send payment confirmation email to the buyer after a payment is registered. */
 export async function sendPaymentConfirmationEmail(data: PaymentConfirmationData): Promise<void> {
-  const transporter = await getTransporter();
-  if (!transporter) return;
+  if (!process.env.RESEND_API_KEY) return;
 
   try {
     const refLine = data.transactionReference
@@ -229,8 +198,8 @@ export async function sendPaymentConfirmationEmail(data: PaymentConfirmationData
       ? `✅ Paiement complet – Commande ${data.orderNumber}`
       : `💳 Paiement partiel reçu – Commande ${data.orderNumber}`;
 
-    await transporter.sendMail({
-      from: FROM(),
+    await resend.emails.send({
+      from: FROM,
       to: data.buyerEmail,
       subject,
       html: baseHtml("Confirmation de paiement", body),

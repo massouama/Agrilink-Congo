@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/permissions";
 import { AccountStatus, UserRole, EntityType } from "@prisma/client";
@@ -15,15 +14,17 @@ const patchSchema = z.object({
 // GET /api/users/[id] – admin only: get full user detail
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user || !isAdmin(session)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     select: {
       id: true,
       name: true,
@@ -58,15 +59,17 @@ export async function GET(
 // PATCH /api/users/[id] – admin only: change status or role
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user || !isAdmin(session)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     select: { id: true, role: true, status: true, name: true },
   });
 
@@ -98,7 +101,7 @@ export async function PATCH(
 
   const updated = await prisma.$transaction(async (tx) => {
     const u = await tx.user.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         ...(status && { status }),
         ...(role && { role }),
@@ -110,7 +113,7 @@ export async function PATCH(
       await tx.statusHistory.create({
         data: {
           entityType: EntityType.USER,
-          entityId: params.id,
+          entityId: id,
           oldStatus: user.status,
           newStatus: status,
           changedByUserId: session.user.id,

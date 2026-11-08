@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildInvoiceFilters, buildOrderFilters, buildDeliveryFilters } from "@/lib/permissions";
 import { InvoiceStatus, OrderStatus, DeliveryStatus } from "@prisma/client";
@@ -237,7 +235,7 @@ async function TransporterDashboard({ userId }: { userId: string }) {
 // ─── Main dashboard ────────────────────────────────────────────────────────────
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session) return null;
 
   // Transporteur gets a dedicated dashboard

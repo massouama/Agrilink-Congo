@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/permissions";
 import { isValidOrderTransition } from "@/lib/status-transitions";
@@ -13,14 +12,16 @@ const statusUpdateSchema = z.object({
 });
 
 // PATCH /api/orders/[id]/status
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
   const order = await prisma.order.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     select: { id: true, status: true, buyerId: true, producerId: true },
   });
 
@@ -55,7 +56,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const updated = await prisma.$transaction(async (tx) => {
     const o = await tx.order.update({
-      where: { id: params.id },
+      where: { id: id },
       data: { status: newStatus },
     });
 

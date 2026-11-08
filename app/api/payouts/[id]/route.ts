@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PayoutStatus } from "@prisma/client";
 import { z } from "zod";
@@ -15,9 +14,11 @@ const updatePayoutSchema = z.object({
 // PATCH /api/payouts/[id] - Admin updates payout status
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
@@ -31,7 +32,7 @@ export async function PATCH(
   }
 
   const payout = await db.transporterPayout.findUnique({
-    where: { id: params.id },
+    where: { id: id },
   });
 
   if (!payout) {
@@ -47,7 +48,7 @@ export async function PATCH(
   const { status, paymentMethod, reference, notes } = parsed.data;
 
   const updated = await db.transporterPayout.update({
-    where: { id: params.id },
+    where: { id: id },
     data: {
       status: status as PayoutStatus,
       ...(paymentMethod && { paymentMethod }),
@@ -67,9 +68,11 @@ export async function PATCH(
 // GET /api/payouts/[id] - Get payout detail
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession(authOptions);
+  const { id } = await params;
+  const { id } = await params;
+  const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
@@ -80,7 +83,7 @@ export async function GET(
   }
 
   const payout = await db2.transporterPayout.findUnique({
-    where: { id: params.id },
+    where: { id: id },
     include: {
       transporter: { select: { id: true, name: true, email: true, phone: true } },
       delivery: {
