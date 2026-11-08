@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Confirmation de commande" };
 

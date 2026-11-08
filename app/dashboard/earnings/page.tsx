@@ -6,6 +6,7 @@ import { Wallet, Clock, CheckCircle, AlertTriangle, ArrowRight } from "lucide-re
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Mes gains" };
 

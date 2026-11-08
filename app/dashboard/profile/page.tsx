@@ -15,6 +15,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Mon profil" };
 

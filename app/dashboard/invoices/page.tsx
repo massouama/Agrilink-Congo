@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Factures" };
 

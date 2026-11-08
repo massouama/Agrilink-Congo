@@ -10,6 +10,7 @@ import { PayoutStatus } from "@prisma/client";
 import { AlertTriangle, TrendingUp, Truck, CheckCircle, Clock, MapPin, ArrowRight, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 

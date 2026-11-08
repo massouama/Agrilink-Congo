@@ -8,6 +8,7 @@ import { Truck } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Livraisons" };
 

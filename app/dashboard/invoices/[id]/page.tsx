@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import { InvoiceStatusActions } from "@/components/invoices/invoice-status-actions";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Détail facture" };
 

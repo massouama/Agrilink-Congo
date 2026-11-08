@@ -20,6 +20,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Détail commande" };
 

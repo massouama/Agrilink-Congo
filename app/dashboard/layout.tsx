@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/nav";
 import { DashboardHeader } from "@/components/dashboard/header";
+import { auth } from "@/lib/auth";
 
 export default async function DashboardLayout({
   children,
