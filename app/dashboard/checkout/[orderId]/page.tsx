@@ -336,6 +336,7 @@ export default async function CheckoutPage({ params }: PageProps) {
               remaining={remaining}
               currency={invoice.currency}
               orderNumber={order.orderNumber}
+              orderId={orderId}
             />
           </div>
         </div>
