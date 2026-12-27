@@ -1,6 +1,5 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.EMAIL_FROM ?? "Agrilink Congo <noreply@agrilink-congo.com>";
 
 export interface OrderConfirmationData {
@@ -73,6 +72,7 @@ function baseHtml(title: string, body: string) {
 
 export async function sendOrderConfirmationEmail(data: OrderConfirmationData): Promise<void> {
   if (!process.env.RESEND_API_KEY) return;
+  const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
     const rows = data.items
@@ -152,6 +152,7 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationData): P
 
 export async function sendPaymentConfirmationEmail(data: PaymentConfirmationData): Promise<void> {
   if (!process.env.RESEND_API_KEY) return;
+  const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
     const refLine = data.transactionReference

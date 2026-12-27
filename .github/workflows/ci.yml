@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agrilink
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agrilink
+      AUTH_SECRET: ci-only-secret
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Create and seed the test database
+        run: npx prisma db push --skip-generate && npm run db:seed
+      - name: Sign in and open the pages with every role
+        run: |
+          cp -r .next/static .next/standalone/.next/static
+          node .next/standalone/server.js &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:3000/auth/login
+          npm run test:smoke

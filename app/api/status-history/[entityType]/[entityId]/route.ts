@@ -8,21 +8,19 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
-  const { entityType, entityId } = await params;
+  const { entityType: rawType, entityId } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
   }
 
-  const entityType = entityType.toUpperCase() as EntityType;
+  const entityType = rawType.toUpperCase() as EntityType;
   const validTypes = Object.values(EntityType);
   if (!validTypes.includes(entityType)) {
     return NextResponse.json({ error: "Type d'entité invalide" }, { status: 400 });
   }
 
   // Verify access based on entity type
-  const entityId = entityId;
-
   if (entityType === EntityType.INVOICE) {
     const invoice = await prisma.invoice.findUnique({
       where: { id: entityId },

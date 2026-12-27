@@ -7,8 +7,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(amount: number | string, currency = "XAF"): string {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount;
+export function formatCurrency(amount: number | string | { toString(): string }, currency = "XAF"): string {
+  const num = typeof amount === "number" ? amount : parseFloat(amount.toString());
   return new Intl.NumberFormat("fr-CG", {
     style: "currency",
     currency,

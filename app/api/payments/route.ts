@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Cannot pay cancelled or refunded invoices
-  if ([InvoiceStatus.CANCELLED, InvoiceStatus.REFUNDED].includes(invoice.status)) {
+  if (invoice.status === InvoiceStatus.CANCELLED || invoice.status === InvoiceStatus.REFUNDED) {
     return NextResponse.json(
       { error: `Impossible d'enregistrer un paiement pour une facture en statut: ${invoice.status}` },
       { status: 400 }

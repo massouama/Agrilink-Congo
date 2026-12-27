@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -21,11 +21,10 @@ declare module "next-auth" {
   }
 }
 
-declare module "next-auth/jwt" {
-  interface JWT {
-    id: string;
-    role: UserRole;
-    status: AccountStatus;
+class LoginError extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
   }
 }
 
@@ -38,7 +37,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Email et mot de passe requis");
+          throw new LoginError("invalid");
         }
 
         const user = await prisma.user.findUnique({
@@ -46,7 +45,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
 
         if (!user) {
-          throw new Error("Identifiants invalides");
+          throw new LoginError("invalid");
         }
 
         const isValidPassword = await bcrypt.compare(
@@ -54,17 +53,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           user.password
         );
         if (!isValidPassword) {
-          throw new Error("Identifiants invalides");
+          throw new LoginError("invalid");
         }
 
         if (user.status === "SUSPENDED") {
-          throw new Error("Compte suspendu. Contactez l'administrateur.");
+          throw new LoginError("suspended");
         }
         if (user.status === "DISABLED") {
-          throw new Error("Compte désactivé.");
+          throw new LoginError("disabled");
         }
         if (user.status === "REJECTED") {
-          throw new Error("Compte rejeté.");
+          throw new LoginError("rejected");
         }
 
         return {
@@ -88,16 +87,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async session({ session, token }) {
       if (token) {
-        session.user.id = token.id;
-        session.user.role = token.role;
-        session.user.status = token.status;
+        session.user.id = token.id as string;
+        session.user.role = token.role as UserRole;
+        session.user.status = token.status as AccountStatus;
       }
       return session;
     },
   },
   pages: {
     signIn: "/auth/login",
-    error: "/auth/error",
+    error: "/auth/login",
   },
   session: {
     strategy: "jwt",
