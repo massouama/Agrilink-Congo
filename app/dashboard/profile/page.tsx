@@ -129,7 +129,7 @@ export default async function ProfilePage() {
       </div>
 
       {/* Identity card */}
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+      <div className="clay overflow-hidden">
         {/* Top: avatar + name + edit button */}
         <div className="p-6 flex items-start gap-5 border-b border-gray-50">
           <div className="w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center flex-shrink-0 shadow-md">
@@ -193,13 +193,13 @@ export default async function ProfilePage() {
       </div>
 
       {/* Security: 2FA */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
+      <div className="clay p-6">
         <h3 className="text-sm font-semibold text-gray-700 mb-4">Sécurité du compte</h3>
         <TwoFactorForm />
       </div>
 
       {/* Account info */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
+      <div className="clay p-6">
         <h3 className="text-sm font-semibold text-gray-700 mb-4">Informations du compte</h3>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>

@@ -65,7 +65,7 @@ export function StatusTimeline({ history, type }: StatusTimelineProps) {
 
               {/* Content */}
               <div className="flex-1 pb-4">
-                <div className="bg-white border border-gray-100 rounded-lg p-3 shadow-sm">
+                <div className="clay p-3">
                   {/* Status transition */}
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     {entry.oldStatus && (

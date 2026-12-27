@@ -104,7 +104,7 @@ export function UserActions({ userId, currentStatus, currentRole, userName }: Us
             className="fixed inset-0 z-10"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl border border-gray-100 shadow-lg z-20 overflow-hidden">
+          <div className="clay-pop absolute right-0 top-full mt-1 w-48 z-20 overflow-hidden">
             <div className="px-3 py-2 border-b border-gray-50">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Statut</p>
             </div>

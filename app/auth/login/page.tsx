@@ -8,6 +8,13 @@ import { Input } from "@/components/ui/input";
 import { AlertTriangle, Leaf, CheckCircle, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
+const LOGIN_ERRORS: Record<string, string> = {
+  invalid: "Email ou mot de passe incorrect.",
+  suspended: "Compte suspendu. Contactez l'administrateur.",
+  disabled: "Compte désactivé.",
+  rejected: "Compte rejeté.",
+};
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -31,7 +38,7 @@ function LoginForm() {
     });
 
     if (result?.error) {
-      setError(result.error);
+      setError(LOGIN_ERRORS[result.code ?? ""] ?? "Connexion impossible pour le moment. Réessayez.");
       setLoading(false);
     } else {
       router.push(callbackUrl);
@@ -39,7 +46,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Back to home */}
         <div className="mb-6">
@@ -71,7 +78,7 @@ function LoginForm() {
         )}
 
         {/* Form */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        <div className="clay rounded-2xl p-8">
           <h2 className="text-lg font-extrabold text-gray-900 mb-6">Connexion</h2>
 
           {error && (

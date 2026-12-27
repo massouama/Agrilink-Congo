@@ -210,7 +210,7 @@ export default function MyProductsPage() {
         </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors"
+          className="clay-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
         >
           <Plus className="w-4 h-4" /> Nouveau produit
         </button>
@@ -330,7 +330,7 @@ export default function MyProductsPage() {
               <button
                 onClick={handleSave}
                 disabled={formSaving}
-                className="flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
+                className="clay-btn flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-60"
               >
                 {formSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {formSaving ? "Enregistrement..." : "Enregistrer"}
@@ -357,19 +357,19 @@ export default function MyProductsPage() {
           {error}
         </div>
       ) : products.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 p-16 text-center">
+        <div className="clay p-16 text-center">
           <Package className="w-10 h-10 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500 font-medium">Aucun produit pour l&apos;instant</p>
           <p className="text-sm text-gray-400 mt-1">Créez votre premier produit pour commencer.</p>
           <button
             onClick={openCreate}
-            className="mt-4 flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors mx-auto"
+            className="clay-btn mt-4 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold mx-auto"
           >
             <Plus className="w-4 h-4" /> Nouveau produit
           </button>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="clay overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

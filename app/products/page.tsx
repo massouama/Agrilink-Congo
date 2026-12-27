@@ -42,7 +42,8 @@ interface SearchParams {
   page?: string;
 }
 
-export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function ProductsPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const search = searchParams.search;
   const unit = searchParams.unit;
   const page = parseInt(searchParams.page ?? "1");
@@ -81,11 +82,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const uniqueUnits = units.map((u) => u.unit);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <LandingNavbar />
 
       {/* Header */}
-      <div className="bg-white border-b border-gray-100">
+      <div className="glass-bar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div>
@@ -97,7 +98,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             </div>
             <Link
               href="/auth/register"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white font-semibold text-sm rounded-lg hover:bg-green-700 transition-colors"
+              className="clay-btn inline-flex items-center gap-2 px-5 py-2.5 font-semibold text-sm rounded-lg"
             >
               Commander un produit <ArrowRight className="w-4 h-4" />
             </Link>
@@ -132,7 +133,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           )}
           <button
             type="submit"
-            className="px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors"
+            className="clay-btn px-5 py-2.5 rounded-lg text-sm font-semibold"
           >
             Filtrer
           </button>
@@ -154,7 +155,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <p className="text-gray-500 text-sm mb-6">Essayez d'autres termes de recherche</p>
             <a
               href="/products"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white font-semibold text-sm rounded-lg hover:bg-green-700 transition-colors"
+              className="clay-btn inline-flex items-center gap-2 px-5 py-2.5 font-semibold text-sm rounded-lg"
             >
               Voir tous les produits
             </a>
@@ -164,7 +165,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             {products.map((product) => (
               <div
                 key={product.id}
-                className="bg-white rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-md transition-all overflow-hidden group"
+                className="clay clay-lift overflow-hidden group"
               >
                 {/* Product visual */}
                 {(() => {
@@ -228,7 +229,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     </span>
                     <Link
                       href="/auth/register"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700 transition-colors"
+                      className="clay-btn inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg"
                     >
                       Commander
                     </Link>

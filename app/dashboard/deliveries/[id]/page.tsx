@@ -276,7 +276,7 @@ export default function DeliveryDetailPage() {
               <button
                 onClick={assignTransporter}
                 disabled={assignLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
+                className="clay-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
               >
                 {assignLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

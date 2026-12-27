@@ -121,7 +121,8 @@ async function InvoiceListContent({ searchParams }: { searchParams: SearchParams
   );
 }
 
-export default function InvoicesPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function InvoicesPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">

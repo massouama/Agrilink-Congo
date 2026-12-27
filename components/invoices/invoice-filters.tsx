@@ -51,7 +51,7 @@ export function InvoiceFilters() {
   const hasFilters = search || status || from || to;
 
   return (
-    <div className="bg-white border border-gray-100 rounded-lg p-4 shadow-sm">
+    <div className="clay p-4">
       <div className="flex items-center gap-2 mb-3">
         <SlidersHorizontal className="w-4 h-4 text-gray-500" />
         <span className="text-sm font-medium text-gray-700">Filtres</span>

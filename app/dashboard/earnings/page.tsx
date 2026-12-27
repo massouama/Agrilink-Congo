@@ -187,8 +187,8 @@ export default async function EarningsPage() {
                         {formatCurrency(Number(payout.amount), payout.currency)}
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${PAYOUT_STATUS_COLORS[payout.status]}`}>
-                          {PAYOUT_STATUS_LABELS[payout.status]}
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${PAYOUT_STATUS_COLORS[payout.status as PayoutStatus]}`}>
+                          {PAYOUT_STATUS_LABELS[payout.status as PayoutStatus]}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-gray-600">

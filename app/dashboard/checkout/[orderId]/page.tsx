@@ -62,20 +62,20 @@ export default async function CheckoutPage({ params }: PageProps) {
   }
 
   // Parse delivery info from notes if present
-  let deliveryInfo: {
+  let deliveryInfo = null as {
     firstName?: string;
     lastName?: string;
     phone?: string;
     address?: string;
     city?: string;
-  } | null = null;
-  let billingInfo: {
+  } | null;
+  let billingInfo = null as {
     firstName?: string;
     lastName?: string;
     address?: string;
     city?: string;
     sameAsDelivery?: boolean;
-  } | null = null;
+  } | null;
 
   if (order.notes) {
     try {
@@ -164,7 +164,7 @@ export default async function CheckoutPage({ params }: PageProps) {
       </div>
 
       {/* Order details */}
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+      <div className="clay overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Package className="w-5 h-5 text-green-600" />
@@ -246,7 +246,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Delivery address */}
       {deliveryInfo && (
-        <div className="bg-white rounded-xl border border-gray-100 p-5">
+        <div className="clay p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <Truck className="w-5 h-5 text-blue-500" />
             <h3 className="font-semibold text-gray-900">Adresse de livraison</h3>
@@ -280,7 +280,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Invoice & Payment section */}
       {invoice && !isFullyPaid && (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="clay overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-50 flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-amber-500" />
             <h3 className="font-bold text-gray-900">Facture {invoice.invoiceNumber}</h3>
@@ -344,7 +344,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Already paid */}
       {isFullyPaid && invoice && (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="clay overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-50 flex items-center gap-3">
             <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
             <div>
@@ -392,7 +392,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* No invoice yet */}
       {!invoice && (
-        <div className="bg-white rounded-xl border border-gray-100 p-5 text-center">
+        <div className="clay p-5 text-center">
           <Clock className="w-8 h-8 text-blue-400 mx-auto mb-3" />
           <p className="font-semibold text-gray-700">Facture en cours de préparation</p>
           <p className="text-sm text-gray-500 mt-1">

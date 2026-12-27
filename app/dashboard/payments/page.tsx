@@ -171,7 +171,8 @@ async function PaymentListContent({ searchParams }: { searchParams: SearchParams
   );
 }
 
-export default function PaymentsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function PaymentsPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -208,7 +209,7 @@ export default function PaymentsPage({ searchParams }: { searchParams: SearchPar
           </select>
           <button
             type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="clay-btn px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

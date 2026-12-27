@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 // Maps a product name to a relevant emoji + gradient for visual display
 function getProductVisual(name: string): { emoji: string; from: string; to: string } {
   const n = name.toLowerCase();
@@ -81,7 +83,7 @@ export default async function LandingPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <LandingNavbar />
 
       {/* ───── HERO ───── */}
@@ -128,7 +130,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── STATS ───── */}
-      <section className="bg-white border-b border-gray-100">
+      <section className="glass-bar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-3 divide-x divide-gray-100">
             {[
@@ -146,7 +148,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── À PROPOS ───── */}
-      <section id="a-propos" className="py-20 lg:py-28 bg-gray-50">
+      <section id="a-propos" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -203,7 +205,7 @@ export default async function LandingPage() {
                   desc: "Un réseau solide d'acteurs engagés pour l'agriculture congolaise.",
                 },
               ].map((card) => (
-                <div key={card.title} className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
+                <div key={card.title} className="clay clay-lift p-5">
                   <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center mb-3">
                     {card.icon}
                   </div>
@@ -217,7 +219,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── SERVICES ───── */}
-      <section id="services" className="py-20 lg:py-28 bg-white">
+      <section id="services" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">Nos services</p>
@@ -232,7 +234,7 @@ export default async function LandingPage() {
 
           <div className="grid md:grid-cols-3 gap-8">
             {/* Producteurs */}
-            <div className="rounded-2xl border border-green-100 bg-gradient-to-b from-green-50 to-white p-8">
+            <div className="clay clay-lift rounded-2xl p-8">
               <div className="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center mb-5">
                 <Leaf className="w-6 h-6 text-white" />
               </div>
@@ -258,7 +260,7 @@ export default async function LandingPage() {
             </div>
 
             {/* Clients */}
-            <div className="rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50 to-white p-8">
+            <div className="clay clay-lift rounded-2xl p-8">
               <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-5">
                 <ShoppingCart className="w-6 h-6 text-white" />
               </div>
@@ -284,7 +286,7 @@ export default async function LandingPage() {
             </div>
 
             {/* Transporteurs */}
-            <div className="rounded-2xl border border-orange-100 bg-gradient-to-b from-orange-50 to-white p-8">
+            <div className="clay clay-lift rounded-2xl p-8">
               <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center mb-5">
                 <Truck className="w-6 h-6 text-white" />
               </div>
@@ -313,7 +315,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── SECTEURS ───── */}
-      <section id="secteurs" className="py-20 lg:py-28 bg-gray-50">
+      <section id="secteurs" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
             <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">Domaines & secteurs</p>
@@ -339,7 +341,7 @@ export default async function LandingPage() {
             ].map((sector) => (
               <div
                 key={sector.title}
-                className="bg-white rounded-xl p-5 border border-gray-100 hover:border-green-200 hover:shadow-md transition-all group"
+                className="clay clay-lift p-5 group"
               >
                 <div className="text-3xl mb-3">{sector.emoji}</div>
                 <h3 className="font-bold text-gray-900 text-sm mb-1 group-hover:text-green-700 transition-colors">
@@ -353,7 +355,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── PRODUITS DISPONIBLES ───── */}
-      <section id="produits" className="py-20 lg:py-28 bg-white">
+      <section id="produits" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between mb-12">
             <div>
@@ -381,7 +383,7 @@ export default async function LandingPage() {
               {products.map((product) => (
                 <div
                   key={product.id}
-                  className="bg-white rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-lg transition-all overflow-hidden group"
+                  className="clay clay-lift overflow-hidden group"
                 >
                   {/* Product visual */}
                   {(() => {
@@ -540,7 +542,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── FAQ ───── */}
-      <section id="faq" className="py-20 lg:py-28 bg-white">
+      <section id="faq" className="py-20 lg:py-28">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">FAQ</p>
@@ -578,7 +580,7 @@ export default async function LandingPage() {
             ].map((item) => (
               <details
                 key={item.q}
-                className="group border border-gray-100 rounded-xl overflow-hidden"
+                className="group clay overflow-hidden"
               >
                 <summary className="flex items-center justify-between px-6 py-4 cursor-pointer font-semibold text-gray-900 hover:bg-gray-50 transition-colors list-none">
                   {item.q}
@@ -596,7 +598,7 @@ export default async function LandingPage() {
       </section>
 
       {/* ───── CONTACT ───── */}
-      <section id="contact" className="py-20 lg:py-28 bg-gray-50">
+      <section id="contact" className="py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-start">
             <div>
@@ -641,7 +643,7 @@ export default async function LandingPage() {
             </div>
 
             {/* Contact form */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+            <div className="clay rounded-2xl p-8">
               <h3 className="text-lg font-bold text-gray-900 mb-6">Envoyez-nous un message</h3>
               <form className="space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -680,7 +682,7 @@ export default async function LandingPage() {
                 </div>
                 <button
                   type="button"
-                  className="w-full py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors text-sm"
+                  className="clay-btn w-full py-3 font-bold rounded-lg text-sm"
                 >
                   Envoyer le message
                 </button>

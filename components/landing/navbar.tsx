@@ -66,7 +66,7 @@ export function LandingNavbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+    <header className="sticky top-0 z-50 glass-bar">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -101,7 +101,7 @@ export function LandingNavbar() {
             </Link>
             <Link
               href="/auth/register"
-              className="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors"
+              className="clay-btn px-4 py-2 text-sm font-semibold rounded-lg"
             >
               S'inscrire
             </Link>
@@ -142,7 +142,7 @@ export function LandingNavbar() {
             <Link
               href="/auth/register"
               onClick={() => setMobileOpen(false)}
-              className="flex-1 text-center py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors"
+              className="clay-btn flex-1 text-center py-2.5 rounded-lg text-sm font-semibold"
             >
               S'inscrire
             </Link>

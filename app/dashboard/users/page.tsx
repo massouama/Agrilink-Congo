@@ -208,7 +208,8 @@ async function UserListContent({ searchParams }: { searchParams: SearchParams })
   );
 }
 
-export default async function UsersPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function UsersPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const session = await auth();
   if (!session || !isAdmin(session)) {
     return (
@@ -268,7 +269,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
           </select>
           <button
             type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="clay-btn px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

@@ -199,7 +199,7 @@ export default async function OrderDetailPage({
 
       {/* Status management */}
       {availableTransitions.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-100 p-5">
+        <div className="clay p-5">
           <h2 className="text-sm font-semibold text-gray-700 mb-3">
             Changer le statut
           </h2>
@@ -217,7 +217,7 @@ export default async function OrderDetailPage({
         {/* Left column: items + amounts */}
         <div className="lg:col-span-2 space-y-6">
           {/* Items */}
-          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <div className="clay overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-50 flex items-center gap-2">
               <Package className="w-4 h-4 text-gray-400" />
               <h2 className="text-sm font-semibold text-gray-700">
@@ -278,7 +278,7 @@ export default async function OrderDetailPage({
 
           {/* Payment history */}
           {order.payments.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+            <div className="clay overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-gray-400" />
                 <h2 className="text-sm font-semibold text-gray-700">
@@ -308,7 +308,7 @@ export default async function OrderDetailPage({
         {/* Right column: parties, delivery, invoice */}
         <div className="space-y-4">
           {/* Buyer */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
+          <div className="clay p-5">
             <div className="flex items-center gap-2 mb-3">
               <User className="w-4 h-4 text-gray-400" />
               <h3 className="text-sm font-semibold text-gray-700">Acheteur</h3>
@@ -332,7 +332,7 @@ export default async function OrderDetailPage({
           </div>
 
           {/* Producer */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
+          <div className="clay p-5">
             <div className="flex items-center gap-2 mb-3">
               <Package className="w-4 h-4 text-gray-400" />
               <h3 className="text-sm font-semibold text-gray-700">Producteur</h3>
@@ -348,7 +348,7 @@ export default async function OrderDetailPage({
 
           {/* Delivery */}
           {order.delivery && (
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
+            <div className="clay p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Truck className="w-4 h-4 text-gray-400" />
                 <h3 className="text-sm font-semibold text-gray-700">Livraison</h3>
@@ -383,7 +383,7 @@ export default async function OrderDetailPage({
 
           {/* Invoice */}
           {order.invoice && (
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
+            <div className="clay p-5">
               <div className="flex items-center gap-2 mb-3">
                 <FileText className="w-4 h-4 text-gray-400" />
                 <h3 className="text-sm font-semibold text-gray-700">Facture</h3>
@@ -430,7 +430,7 @@ export default async function OrderDetailPage({
           )}
 
           {/* Status timeline */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
+          <div className="clay p-5">
             <div className="flex items-center gap-2 mb-3">
               <Clock className="w-4 h-4 text-gray-400" />
               <h3 className="text-sm font-semibold text-gray-700">Statut actuel</h3>

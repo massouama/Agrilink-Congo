@@ -168,7 +168,7 @@ export function ProfileEditForm({ initial }: Props) {
         <button
           onClick={handleSave}
           disabled={saving || !form.name.trim()}
-          className="flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-semibold disabled:opacity-60"
+          className="clay-btn flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-60"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? "Sauvegarde..." : "Enregistrer"}

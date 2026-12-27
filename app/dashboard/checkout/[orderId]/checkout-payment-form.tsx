@@ -138,7 +138,7 @@ export function CheckoutPaymentForm({
           type="button"
           onClick={handleCinetPay}
           disabled={cinetLoading}
-          className="w-full py-3 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+          className="clay-btn w-full py-3 text-sm font-bold rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {cinetLoading ? (
             <><Loader2 className="w-4 h-4 animate-spin" /> Redirection en cours...</>

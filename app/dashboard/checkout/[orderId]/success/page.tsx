@@ -48,7 +48,7 @@ export default async function PaymentSuccessPage({ params, searchParams }: Props
 
       <Link
         href={`/dashboard/checkout/${orderId}`}
-        className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors"
+        className="clay-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold"
       >
         Voir ma commande
       </Link>

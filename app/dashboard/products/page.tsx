@@ -422,7 +422,7 @@ export default function DashboardProductsPage() {
         {/* Cart button */}
         <button
           onClick={() => { setCheckoutStep("cart"); setCartOpen(true); }}
-          className="relative flex items-center gap-2 px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-semibold shadow-sm"
+          className="clay-btn relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold"
         >
           <ShoppingCart className="w-4 h-4" />
           Mon panier
@@ -495,7 +495,7 @@ export default function DashboardProductsPage() {
       {loading ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-100 overflow-hidden animate-pulse">
+            <div key={i} className="clay overflow-hidden animate-pulse">
               <div className="h-36 bg-gray-100" />
               <div className="p-4 space-y-2.5">
                 <div className="h-4 bg-gray-100 rounded w-3/4" />
@@ -506,7 +506,7 @@ export default function DashboardProductsPage() {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="text-center py-20 bg-white rounded-xl border border-gray-100">
+        <div className="clay text-center py-20">
           <Package className="w-10 h-10 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-600 font-semibold">Aucun produit trouvé</p>
           {search && (
@@ -527,7 +527,7 @@ export default function DashboardProductsPage() {
             return (
               <div
                 key={product.id}
-                className="bg-white rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-md transition-all overflow-hidden group flex flex-col"
+                className="clay clay-lift overflow-hidden group flex flex-col"
               >
                 {/* Visual */}
                 <div
@@ -596,7 +596,7 @@ export default function DashboardProductsPage() {
                     {qty === 0 ? (
                       <button
                         onClick={() => addToCart(product)}
-                        className="w-full py-2 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-1.5"
+                        className="clay-btn w-full py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" /> Ajouter au panier
                       </button>
@@ -614,7 +614,7 @@ export default function DashboardProductsPage() {
                         <button
                           onClick={() => updateQuantity(product.id, 1)}
                           disabled={qty >= product.stock}
-                          className="w-8 h-8 rounded-lg bg-green-600 text-white hover:bg-green-700 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="clay-btn w-8 h-8 rounded-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -700,7 +700,7 @@ export default function DashboardProductsPage() {
                       <p className="text-gray-400 text-sm">Ajoutez des produits depuis le catalogue</p>
                       <button
                         onClick={() => setCartOpen(false)}
-                        className="mt-6 px-5 py-2.5 bg-green-600 text-white font-semibold text-sm rounded-lg hover:bg-green-700 transition-colors"
+                        className="clay-btn mt-6 px-5 py-2.5 font-semibold text-sm rounded-lg"
                       >
                         Parcourir les produits
                       </button>
@@ -769,7 +769,7 @@ export default function DashboardProductsPage() {
                             </div>
                             <button
                               onClick={() => openCheckout(group)}
-                              className="w-full mt-3 py-2.5 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                              className="clay-btn w-full mt-3 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-2"
                             >
                               Commander auprès de {group.producerName}
                               <ArrowRight className="w-4 h-4" />
@@ -887,7 +887,7 @@ export default function DashboardProductsPage() {
                   <button
                     onClick={() => { setCheckoutError(null); setCheckoutStep("billing"); }}
                     disabled={!deliveryValid()}
-                    className="w-full py-3 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="clay-btn w-full py-3 text-sm font-bold rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     Continuer vers la facturation <ArrowRight className="w-4 h-4" />
                   </button>
@@ -1036,7 +1036,7 @@ export default function DashboardProductsPage() {
                   <button
                     onClick={submitOrder}
                     disabled={checkoutLoading || !billingValid()}
-                    className="w-full py-3 bg-green-600 text-white text-sm font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="clay-btn w-full py-3 text-sm font-bold rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
                   >
                     {checkoutLoading ? (
                       <><Loader2 className="w-4 h-4 animate-spin" /> Traitement...</>
