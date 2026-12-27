@@ -16,7 +16,7 @@
     "test:smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^6.0.0",
+    "@fontsource-variable/archivo": "^6.0.1",
     "@prisma/client": "^6.1.0",
     "@react-pdf/renderer": "^4.0.0",
     "bcryptjs": "^2.4.3",

@@ -58,7 +58,7 @@ export function InvoiceTable({
 
   const headerCell = (label: string, field?: string) => (
     <th
-      className={`px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider ${
+      className={`px-4 py-3 text-left text-xs font-semibold text-gray-500 ${
         field && onSort ? "cursor-pointer hover:text-gray-700 select-none" : ""
       }`}
       onClick={() => field && onSort && onSort(field)}
@@ -83,7 +83,7 @@ export function InvoiceTable({
             {headerCell("Échéance", "dueAt")}
             {headerCell("Montant", "totalAmount")}
             {headerCell("Statut", "status")}
-            <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500">
               Actions
             </th>
           </tr>

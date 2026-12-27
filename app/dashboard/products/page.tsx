@@ -80,51 +80,6 @@ type BillingInfo = {
 // "cart" | "delivery" | "billing"
 type CheckoutStep = "cart" | "delivery" | "billing";
 
-// ─── Product visual helper ────────────────────────────────────────────────────
-
-function getProductVisual(name: string): { emoji: string; from: string; to: string } {
-  const n = name.toLowerCase();
-  if (n.includes("manioc") || n.includes("cassave") || n.includes("tapioca"))
-    return { emoji: "🌿", from: "from-lime-100", to: "to-green-200" };
-  if (n.includes("banane") || n.includes("plantain"))
-    return { emoji: "🍌", from: "from-yellow-100", to: "to-amber-200" };
-  if (n.includes("tomate")) return { emoji: "🍅", from: "from-red-100", to: "to-rose-200" };
-  if (n.includes("maïs") || n.includes("mais"))
-    return { emoji: "🌽", from: "from-yellow-100", to: "to-orange-200" };
-  if (
-    n.includes("poisson") ||
-    n.includes("tilapia") ||
-    n.includes("capitaine") ||
-    n.includes("sardine")
-  )
-    return { emoji: "🐟", from: "from-blue-100", to: "to-cyan-200" };
-  if (n.includes("poulet") || n.includes("volaille") || n.includes("dindon"))
-    return { emoji: "🐓", from: "from-amber-100", to: "to-orange-200" };
-  if (n.includes("bœuf") || n.includes("viande") || n.includes("mouton") || n.includes("chèvre"))
-    return { emoji: "🥩", from: "from-red-100", to: "to-orange-100" };
-  if (n.includes("arachide") || n.includes("cacahuète"))
-    return { emoji: "🥜", from: "from-amber-100", to: "to-yellow-200" };
-  if (n.includes("igname") || n.includes("patate"))
-    return { emoji: "🥔", from: "from-orange-100", to: "to-amber-200" };
-  if (n.includes("oignon") || n.includes("ail"))
-    return { emoji: "🧅", from: "from-purple-50", to: "to-pink-100" };
-  if (n.includes("piment") || n.includes("poivron"))
-    return { emoji: "🌶️", from: "from-red-100", to: "to-red-200" };
-  if (n.includes("avocat")) return { emoji: "🥑", from: "from-green-100", to: "to-emerald-200" };
-  if (n.includes("mangue")) return { emoji: "🥭", from: "from-orange-100", to: "to-yellow-200" };
-  if (n.includes("ananas")) return { emoji: "🍍", from: "from-yellow-100", to: "to-green-100" };
-  if (n.includes("café")) return { emoji: "☕", from: "from-amber-200", to: "to-stone-300" };
-  if (n.includes("cacao") || n.includes("chocolat"))
-    return { emoji: "🍫", from: "from-amber-200", to: "to-orange-300" };
-  if (n.includes("haricot") || n.includes("niébé"))
-    return { emoji: "🫘", from: "from-green-100", to: "to-teal-100" };
-  if (n.includes("feuille") || n.includes("légume"))
-    return { emoji: "🥬", from: "from-green-100", to: "to-emerald-100" };
-  if (n.includes("huile") || n.includes("palme"))
-    return { emoji: "🫙", from: "from-amber-100", to: "to-yellow-200" };
-  if (n.includes("riz")) return { emoji: "🍚", from: "from-stone-50", to: "to-gray-100" };
-  return { emoji: "🌾", from: "from-green-50", to: "to-emerald-100" };
-}
 
 // ─── Step indicator ───────────────────────────────────────────────────────────
 
@@ -410,9 +365,6 @@ export default function DashboardProductsPage() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center">
-            <Package className="w-5 h-5 text-emerald-600" />
-          </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">Catalogue produits</h1>
             <p className="text-sm text-gray-500">Parcourez et commandez des produits agricoles</p>
@@ -422,7 +374,7 @@ export default function DashboardProductsPage() {
         {/* Cart button */}
         <button
           onClick={() => { setCheckoutStep("cart"); setCartOpen(true); }}
-          className="clay-btn relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold"
+          className="btn-main relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold"
         >
           <ShoppingCart className="w-4 h-4" />
           Mon panier
@@ -495,9 +447,8 @@ export default function DashboardProductsPage() {
       {loading ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="clay overflow-hidden animate-pulse">
-              <div className="h-36 bg-gray-100" />
-              <div className="p-4 space-y-2.5">
+            <div key={i} className="sheet overflow-hidden animate-pulse">
+                            <div className="p-4 space-y-2.5">
                 <div className="h-4 bg-gray-100 rounded w-3/4" />
                 <div className="h-3 bg-gray-100 rounded w-1/2" />
                 <div className="h-8 bg-gray-100 rounded mt-3" />
@@ -506,7 +457,7 @@ export default function DashboardProductsPage() {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="clay text-center py-20">
+        <div className="sheet text-center py-20">
           <Package className="w-10 h-10 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-600 font-semibold">Aucun produit trouvé</p>
           {search && (
@@ -521,43 +472,21 @@ export default function DashboardProductsPage() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {products.map((product) => {
-            const visual = getProductVisual(product.name);
             const qty = getCartQty(product.id);
 
             return (
               <div
                 key={product.id}
-                className="clay clay-lift overflow-hidden group flex flex-col"
+                className="sheet overflow-hidden group flex flex-col"
               >
-                {/* Visual */}
-                <div
-                  className={`h-36 bg-gradient-to-br ${visual.from} ${visual.to} flex items-center justify-center relative overflow-hidden flex-shrink-0`}
-                >
-                  {product.imageUrl ? (
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <>
-                      <div className="absolute -bottom-3 -right-3 w-18 h-18 bg-white/20 rounded-full w-16 h-16" />
-                      <span className="text-4xl relative z-10 group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">
-                        {visual.emoji}
-                      </span>
-                    </>
-                  )}
-                  {qty > 0 && (
-                    <div className="absolute top-2 right-2 w-6 h-6 bg-green-600 rounded-full text-white text-xs flex items-center justify-center font-bold shadow">
-                      {qty}
-                    </div>
-                  )}
-                </div>
+                {product.imageUrl && (
+                  <img src={product.imageUrl} alt="" className="h-36 w-full object-cover" />
+                )}
 
                 {/* Content */}
                 <div className="p-4 flex flex-col flex-1">
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="font-bold text-gray-900 text-sm group-hover:text-green-700 transition-colors leading-tight">
+                    <h3 className="sign text-2xl leading-none text-ink">
                       {product.name}
                     </h3>
                     <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded font-medium whitespace-nowrap flex-shrink-0">
@@ -582,7 +511,7 @@ export default function DashboardProductsPage() {
                   <div className="mt-auto">
                     <div className="flex items-end justify-between mb-3">
                       <div>
-                        <p className="text-base font-extrabold text-green-700">
+                        <p className="sign text-3xl leading-none text-ink">
                           {formatCurrency(Number(product.price))}
                         </p>
                         <p className="text-xs text-gray-400">/ {product.unit}</p>
@@ -596,7 +525,7 @@ export default function DashboardProductsPage() {
                     {qty === 0 ? (
                       <button
                         onClick={() => addToCart(product)}
-                        className="clay-btn w-full py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5"
+                        className="btn-main w-full py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" /> Ajouter au panier
                       </button>
@@ -614,7 +543,7 @@ export default function DashboardProductsPage() {
                         <button
                           onClick={() => updateQuantity(product.id, 1)}
                           disabled={qty >= product.stock}
-                          className="clay-btn w-8 h-8 rounded-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="btn-main w-8 h-8 rounded-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -700,7 +629,7 @@ export default function DashboardProductsPage() {
                       <p className="text-gray-400 text-sm">Ajoutez des produits depuis le catalogue</p>
                       <button
                         onClick={() => setCartOpen(false)}
-                        className="clay-btn mt-6 px-5 py-2.5 font-semibold text-sm rounded-lg"
+                        className="btn-main mt-6 px-5 py-2.5 font-semibold text-sm rounded-lg"
                       >
                         Parcourir les produits
                       </button>
@@ -711,7 +640,7 @@ export default function DashboardProductsPage() {
                         <div key={group.producerId} className="border border-gray-100 rounded-xl overflow-hidden">
                           {/* Producer header */}
                           <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100">
-                            <p className="text-xs text-gray-400 uppercase tracking-wide font-semibold">Producteur</p>
+                            <p className="text-xs text-gray-400 font-semibold">Producteur</p>
                             <p className="font-bold text-gray-900 text-sm mt-0.5">{group.producerName}</p>
                           </div>
 
@@ -769,7 +698,7 @@ export default function DashboardProductsPage() {
                             </div>
                             <button
                               onClick={() => openCheckout(group)}
-                              className="clay-btn w-full mt-3 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-2"
+                              className="btn-main w-full mt-3 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-2"
                             >
                               Commander auprès de {group.producerName}
                               <ArrowRight className="w-4 h-4" />
@@ -823,7 +752,7 @@ export default function DashboardProductsPage() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                         Prénom *
                       </label>
                       <input
@@ -834,7 +763,7 @@ export default function DashboardProductsPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                      <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                         Nom *
                       </label>
                       <input
@@ -847,7 +776,7 @@ export default function DashboardProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                       Téléphone *
                     </label>
                     <input
@@ -859,7 +788,7 @@ export default function DashboardProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                       Adresse de livraison *
                     </label>
                     <input
@@ -871,7 +800,7 @@ export default function DashboardProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                       Ville *
                     </label>
                     <input
@@ -887,7 +816,7 @@ export default function DashboardProductsPage() {
                   <button
                     onClick={() => { setCheckoutError(null); setCheckoutStep("billing"); }}
                     disabled={!deliveryValid()}
-                    className="clay-btn w-full py-3 text-sm font-bold rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="btn-main w-full py-3 text-sm font-bold rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     Continuer vers la facturation <ArrowRight className="w-4 h-4" />
                   </button>
@@ -953,7 +882,7 @@ export default function DashboardProductsPage() {
                     <div className="space-y-3 pt-1">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                          <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                             Prénom *
                           </label>
                           <input
@@ -964,7 +893,7 @@ export default function DashboardProductsPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                          <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                             Nom *
                           </label>
                           <input
@@ -976,7 +905,7 @@ export default function DashboardProductsPage() {
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                        <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                           Adresse *
                         </label>
                         <input
@@ -987,7 +916,7 @@ export default function DashboardProductsPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                        <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                           Ville *
                         </label>
                         <input
@@ -1002,7 +931,7 @@ export default function DashboardProductsPage() {
 
                   {/* Order summary */}
                   <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-1.5">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                    <p className="text-xs font-semibold text-gray-500 mb-2">
                       Récapitulatif
                     </p>
                     <div className="flex justify-between text-xs text-gray-500">
@@ -1036,7 +965,7 @@ export default function DashboardProductsPage() {
                   <button
                     onClick={submitOrder}
                     disabled={checkoutLoading || !billingValid()}
-                    className="clay-btn w-full py-3 text-sm font-bold rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="btn-main w-full py-3 text-sm font-bold rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
                   >
                     {checkoutLoading ? (
                       <><Loader2 className="w-4 h-4 animate-spin" /> Traitement...</>

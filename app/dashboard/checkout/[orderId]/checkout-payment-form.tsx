@@ -138,7 +138,7 @@ export function CheckoutPaymentForm({
           type="button"
           onClick={handleCinetPay}
           disabled={cinetLoading}
-          className="clay-btn w-full py-3 text-sm font-bold rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
+          className="btn-main w-full py-3 text-sm font-bold rounded-lg disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {cinetLoading ? (
             <><Loader2 className="w-4 h-4 animate-spin" /> Redirection en cours...</>
@@ -175,7 +175,7 @@ export function CheckoutPaymentForm({
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Montant ({currency}) *
               </label>
               <input
@@ -191,7 +191,7 @@ export function CheckoutPaymentForm({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Mode de paiement *
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -214,7 +214,7 @@ export function CheckoutPaymentForm({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-semibold text-gray-500 mb-1.5">
                 Référence <span className="font-normal text-gray-400">(facultatif)</span>
               </label>
               <input

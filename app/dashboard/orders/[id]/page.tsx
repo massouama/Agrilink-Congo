@@ -8,7 +8,6 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { OrderStatusForm } from "./order-status-form";
 import Link from "next/link";
 import {
-  ShoppingCart,
   Package,
   User,
   Truck,
@@ -181,9 +180,6 @@ export default async function OrderDetailPage({
         </Link>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
-              <ShoppingCart className="w-5 h-5 text-orange-600" />
-            </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900 font-mono">
                 {order.orderNumber}
@@ -199,7 +195,7 @@ export default async function OrderDetailPage({
 
       {/* Status management */}
       {availableTransitions.length > 0 && (
-        <div className="clay p-5">
+        <div className="sheet p-5">
           <h2 className="text-sm font-semibold text-gray-700 mb-3">
             Changer le statut
           </h2>
@@ -217,7 +213,7 @@ export default async function OrderDetailPage({
         {/* Left column: items + amounts */}
         <div className="lg:col-span-2 space-y-6">
           {/* Items */}
-          <div className="clay overflow-hidden">
+          <div className="sheet overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-50 flex items-center gap-2">
               <Package className="w-4 h-4 text-gray-400" />
               <h2 className="text-sm font-semibold text-gray-700">
@@ -278,7 +274,7 @@ export default async function OrderDetailPage({
 
           {/* Payment history */}
           {order.payments.length > 0 && (
-            <div className="clay overflow-hidden">
+            <div className="sheet overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-gray-400" />
                 <h2 className="text-sm font-semibold text-gray-700">
@@ -308,7 +304,7 @@ export default async function OrderDetailPage({
         {/* Right column: parties, delivery, invoice */}
         <div className="space-y-4">
           {/* Buyer */}
-          <div className="clay p-5">
+          <div className="sheet p-5">
             <div className="flex items-center gap-2 mb-3">
               <User className="w-4 h-4 text-gray-400" />
               <h3 className="text-sm font-semibold text-gray-700">Acheteur</h3>
@@ -332,7 +328,7 @@ export default async function OrderDetailPage({
           </div>
 
           {/* Producer */}
-          <div className="clay p-5">
+          <div className="sheet p-5">
             <div className="flex items-center gap-2 mb-3">
               <Package className="w-4 h-4 text-gray-400" />
               <h3 className="text-sm font-semibold text-gray-700">Producteur</h3>
@@ -348,7 +344,7 @@ export default async function OrderDetailPage({
 
           {/* Delivery */}
           {order.delivery && (
-            <div className="clay p-5">
+            <div className="sheet p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Truck className="w-4 h-4 text-gray-400" />
                 <h3 className="text-sm font-semibold text-gray-700">Livraison</h3>
@@ -356,7 +352,7 @@ export default async function OrderDetailPage({
               <StatusBadge status={order.delivery.status} type="delivery" />
               {order.delivery.transporter ? (
                 <div className="mt-3">
-                  <p className="text-xs text-gray-400 uppercase tracking-wide font-medium mb-1">
+                  <p className="text-xs text-gray-400 font-medium mb-1">
                     Transporteur
                   </p>
                   <p className="text-sm font-medium text-gray-900">
@@ -383,7 +379,7 @@ export default async function OrderDetailPage({
 
           {/* Invoice */}
           {order.invoice && (
-            <div className="clay p-5">
+            <div className="sheet p-5">
               <div className="flex items-center gap-2 mb-3">
                 <FileText className="w-4 h-4 text-gray-400" />
                 <h3 className="text-sm font-semibold text-gray-700">Facture</h3>
@@ -430,7 +426,7 @@ export default async function OrderDetailPage({
           )}
 
           {/* Status timeline */}
-          <div className="clay p-5">
+          <div className="sheet p-5">
             <div className="flex items-center gap-2 mb-3">
               <Clock className="w-4 h-4 text-gray-400" />
               <h3 className="text-sm font-semibold text-gray-700">Statut actuel</h3>

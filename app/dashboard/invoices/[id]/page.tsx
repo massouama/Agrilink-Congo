@@ -9,7 +9,6 @@ import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import {
   Download,
   ArrowLeft,
-  FileText,
   User,
   Package,
   CreditCard,
@@ -103,9 +102,6 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-green-600" />
-                </div>
                 <div>
                   <h1 className="text-xl font-bold text-gray-900 font-mono">
                     {invoice.invoiceNumber}

@@ -2,38 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Wordmark } from "@/components/ui/wordmark";
 import { useRouter } from "next/navigation";
-import { Leaf, ShoppingCart, AlertTriangle, CheckCircle, ArrowLeft, Truck, Store, UtensilsCrossed, Factory, User } from "lucide-react";
+import { AlertTriangle, CheckCircle, ArrowLeft, } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 type Role = "BUYER" | "PRODUCER" | "TRANSPORTER";
 type ClientType = "DISTRIBUTOR" | "RESTAURANT_HOTEL" | "PROCESSOR" | "INDIVIDUAL";
 
-const CLIENT_TYPES: { value: ClientType; label: string; desc: string; icon: React.ReactNode }[] = [
+const CLIENT_TYPES: { value: ClientType; label: string; desc: string; }[] = [
   {
     value: "DISTRIBUTOR",
     label: "Distributeur / Grossiste",
     desc: "Supermarchés, épiceries, grossistes en produits alimentaires.",
-    icon: <Store className="w-5 h-5 text-blue-600" />,
   },
   {
     value: "RESTAURANT_HOTEL",
     label: "Restaurant / Hôtel",
     desc: "Restaurateurs, hôteliers, traiteurs (secteur HoReCa).",
-    icon: <UtensilsCrossed className="w-5 h-5 text-purple-600" />,
   },
   {
     value: "PROCESSOR",
     label: "Transformateur / Industrie",
     desc: "Industries agroalimentaires, transformateurs de produits agricoles.",
-    icon: <Factory className="w-5 h-5 text-orange-600" />,
   },
   {
     value: "INDIVIDUAL",
     label: "Particulier",
     desc: "Consommateur final qui achète pour usage personnel.",
-    icon: <User className="w-5 h-5 text-green-600" />,
   },
 ];
 
@@ -114,8 +111,8 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="clay rounded-2xl p-10 text-center max-w-md w-full">
+      <div className="flag-ground min-h-screen flex items-center justify-center p-4">
+        <div className="sheet p-10 text-center max-w-md w-full">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
@@ -137,20 +134,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4">
+    <div className="flag-ground min-h-screen flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-3xl">
         {/* Brand */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 justify-center">
-            <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center">
-              <Leaf className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-extrabold text-gray-900">Agrilink Congo</span>
-          </Link>
-          <p className="text-gray-500 text-sm mt-2">Créez votre compte gratuitement</p>
-        </div>
+        <Link href="/" className="mb-5 inline-block">
+          <Wordmark />
+        </Link>
 
-        <div className="clay rounded-2xl overflow-hidden">
+        <div className="sheet overflow-hidden">
           {/* Steps indicator */}
           <div className="flex border-b border-gray-100">
             <div className={`flex-1 py-3 text-center text-xs font-semibold transition-colors ${step === 1 ? "bg-green-50 text-green-700" : "text-gray-400"}`}>
@@ -165,7 +156,7 @@ export default function RegisterPage() {
             {/* ─── Step 1: Role + ClientType selection ─── */}
             {step === 1 && (
               <div>
-                <h2 className="text-lg font-extrabold text-gray-900 mb-2">Qui êtes-vous ?</h2>
+                <h2 className="text-4xl text-ink mb-2">Qui êtes-vous ?</h2>
                 <p className="text-sm text-gray-500 mb-7">
                   Choisissez votre profil pour accéder aux fonctionnalités adaptées à vos besoins.
                 </p>
@@ -175,28 +166,25 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => handleRoleSelect("BUYER")}
-                    className={`relative rounded-xl border-2 p-6 text-left transition-all duration-200 ${
+                    className={`relative rounded-xl border-2 p-6 text-left align-top flex flex-col transition-all duration-200 ${
                       role === "BUYER"
-                        ? "border-blue-500 bg-blue-50 shadow-md shadow-blue-100"
-                        : "border-gray-200 hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-md hover:shadow-blue-50 hover:-translate-y-0.5"
+                        ? "border-green-700 bg-green-50"
+                        : "border-gray-200 hover:border-ink"
                     }`}
                   >
                     {role === "BUYER" && (
-                      <div className="absolute top-3 right-3 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+                      <div className="absolute top-3 right-3 w-5 h-5 bg-green-700 rounded-full flex items-center justify-center">
                         <CheckCircle className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
-                    <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
-                      <ShoppingCart className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <h3 className="font-bold text-gray-900 mb-1.5 text-base">Client</h3>
+                    <h3 className="sign text-2xl leading-none text-ink mb-2">Client</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       J&apos;achète des produits agricoles frais auprès des producteurs.
                     </p>
                     <ul className="mt-3 space-y-1 text-xs text-gray-500">
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Accès immédiat</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Commandes en ligne</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Suivi de livraison</li>
+                      <li>Accès immédiat</li>
+                      <li>Commandes en ligne</li>
+                      <li>Suivi de livraison</li>
                     </ul>
                   </button>
 
@@ -204,10 +192,10 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => handleRoleSelect("PRODUCER")}
-                    className={`relative rounded-xl border-2 p-6 text-left transition-all duration-200 ${
+                    className={`relative rounded-xl border-2 p-6 text-left align-top flex flex-col transition-all duration-200 ${
                       role === "PRODUCER"
-                        ? "border-green-500 bg-green-50 shadow-md shadow-green-100"
-                        : "border-gray-200 hover:border-green-300 hover:bg-green-50/40 hover:shadow-md hover:shadow-green-50 hover:-translate-y-0.5"
+                        ? "border-green-700 bg-green-50"
+                        : "border-gray-200 hover:border-ink"
                     }`}
                   >
                     {role === "PRODUCER" && (
@@ -215,17 +203,14 @@ export default function RegisterPage() {
                         <CheckCircle className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
-                    <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
-                      <Leaf className="w-6 h-6 text-green-600" />
-                    </div>
-                    <h3 className="font-bold text-gray-900 mb-1.5 text-base">Producteur</h3>
+                    <h3 className="sign text-2xl leading-none text-ink mb-2">Producteur</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       Je suis agriculteur et je vends mes produits sur la plateforme.
                     </p>
                     <ul className="mt-3 space-y-1 text-xs text-gray-500">
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Publiez vos produits</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Gérez vos commandes</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-orange-400" /> Vérification 48h</li>
+                      <li>Publiez vos produits</li>
+                      <li>Gérez vos commandes</li>
+                      <li>Vérification 48h</li>
                     </ul>
                   </button>
 
@@ -233,28 +218,25 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => handleRoleSelect("TRANSPORTER")}
-                    className={`relative rounded-xl border-2 p-6 text-left transition-all duration-200 ${
+                    className={`relative rounded-xl border-2 p-6 text-left align-top flex flex-col transition-all duration-200 ${
                       role === "TRANSPORTER"
-                        ? "border-orange-400 bg-orange-50 shadow-md shadow-orange-100"
-                        : "border-gray-200 hover:border-orange-300 hover:bg-orange-50/40 hover:shadow-md hover:shadow-orange-50 hover:-translate-y-0.5"
+                        ? "border-green-700 bg-green-50"
+                        : "border-gray-200 hover:border-ink"
                     }`}
                   >
                     {role === "TRANSPORTER" && (
-                      <div className="absolute top-3 right-3 w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center">
+                      <div className="absolute top-3 right-3 w-5 h-5 bg-green-700 rounded-full flex items-center justify-center">
                         <CheckCircle className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
-                    <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4">
-                      <Truck className="w-6 h-6 text-orange-600" />
-                    </div>
-                    <h3 className="font-bold text-gray-900 mb-1.5 text-base">Transporteur</h3>
+                    <h3 className="sign text-2xl leading-none text-ink mb-2">Transporteur</h3>
                     <p className="text-xs text-gray-500 leading-relaxed">
                       Je transporte des marchandises et assure les livraisons.
                     </p>
                     <ul className="mt-3 space-y-1 text-xs text-gray-500">
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Missions disponibles</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-green-500" /> Rémunération par livraison</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle className="w-3 h-3 text-orange-400" /> Vérification 48h</li>
+                      <li>Missions disponibles</li>
+                      <li>Rémunération par livraison</li>
+                      <li>Vérification 48h</li>
                     </ul>
                   </button>
                 </div>
@@ -273,17 +255,16 @@ export default function RegisterPage() {
                           onClick={() => setClientType(ct.value)}
                           className={`relative rounded-xl border-2 p-4 text-left transition-all duration-200 ${
                             clientType === ct.value
-                              ? "border-blue-500 bg-blue-50 shadow-sm shadow-blue-100"
-                              : "border-gray-200 hover:border-blue-200 hover:bg-blue-50/30 hover:shadow-sm hover:-translate-y-0.5"
+                              ? "border-green-700 bg-green-50"
+                              : "border-gray-200 hover:border-ink"
                           }`}
                         >
                           {clientType === ct.value && (
-                            <div className="absolute top-2 right-2 w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center">
+                            <div className="absolute top-2 right-2 w-4 h-4 bg-green-700 rounded-full flex items-center justify-center">
                               <CheckCircle className="w-2.5 h-2.5 text-white" />
                             </div>
                           )}
                           <div className="flex items-center gap-2 mb-1.5">
-                            {ct.icon}
                             <span className="font-semibold text-gray-900 text-sm">{ct.label}</span>
                           </div>
                           <p className="text-xs text-gray-500 leading-relaxed">{ct.desc}</p>
@@ -308,7 +289,7 @@ export default function RegisterPage() {
                   disabled={!canProceed()}
                   onClick={() => setStep(2)}
                 >
-                  Continuer →
+                  Continuer
                 </Button>
               </div>
             )}
@@ -324,7 +305,7 @@ export default function RegisterPage() {
                   <ArrowLeft className="w-4 h-4" /> Retour
                 </button>
 
-                <h2 className="text-lg font-extrabold text-gray-900 mb-1">Vos informations</h2>
+                <h2 className="text-4xl text-ink mb-1">Vos informations</h2>
                 <p className="text-sm text-gray-500 mb-6">
                   Inscription en tant que{" "}
                   <span className="font-semibold text-green-700">
@@ -426,7 +407,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <p className="text-center text-sm text-gray-500 mt-5">
+        <p className="mt-5 inline-block bg-white px-3 py-2 text-sm text-ink">
           Déjà un compte ?{" "}
           <Link href="/auth/login" className="text-green-700 font-semibold hover:underline">
             Se connecter

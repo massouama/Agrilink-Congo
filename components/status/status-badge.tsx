@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import type { VariantProps } from "class-variance-authority";
 
 // ─── Invoice Status ───────────────────────────────────────────────────────────
 

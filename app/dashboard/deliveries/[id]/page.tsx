@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
-  Truck,
   MapPin,
   Package,
   User,
@@ -233,9 +232,6 @@ export default function DeliveryDetailPage() {
 
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-          <Truck className="w-5 h-5 text-blue-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">
             Livraison — {delivery.order.orderNumber}
@@ -252,7 +248,7 @@ export default function DeliveryDetailPage() {
       {isAdmin && (
         <Card className="border-green-200 bg-green-50/40">
           <CardContent className="p-5">
-            <p className="text-xs font-bold text-green-700 uppercase tracking-wide mb-3">
+            <p className="text-xs font-bold text-green-700 mb-3">
               Assignation du transporteur
             </p>
             {assignSuccess && (
@@ -276,7 +272,7 @@ export default function DeliveryDetailPage() {
               <button
                 onClick={assignTransporter}
                 disabled={assignLoading}
-                className="clay-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
+                className="btn-main flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
               >
                 {assignLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -294,7 +290,7 @@ export default function DeliveryDetailPage() {
       {canAct && !isTerminal && (
         <Card className="border-blue-200 bg-blue-50/50">
           <CardContent className="p-5">
-            <p className="text-xs font-bold text-blue-600 uppercase tracking-wide mb-3">
+            <p className="text-xs font-bold text-blue-600 mb-3">
               Action requise
             </p>
 
@@ -409,7 +405,7 @@ export default function DeliveryDetailPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="p-3 bg-orange-50 border border-orange-100 rounded-lg">
-              <p className="text-xs font-bold text-orange-600 uppercase tracking-wide mb-1">
+              <p className="text-xs font-bold text-orange-600 mb-1">
                 📦 Point de collecte
               </p>
               <p className="text-sm text-gray-900 font-medium">
@@ -426,7 +422,7 @@ export default function DeliveryDetailPage() {
             </div>
 
             <div className="p-3 bg-green-50 border border-green-100 rounded-lg">
-              <p className="text-xs font-bold text-green-600 uppercase tracking-wide mb-1">
+              <p className="text-xs font-bold text-green-600 mb-1">
                 🏠 Adresse de livraison
               </p>
               <p className="text-sm text-gray-900 font-medium">
@@ -461,7 +457,7 @@ export default function DeliveryDetailPage() {
           <CardContent className="space-y-4">
             {/* Buyer */}
             <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">
+              <p className="text-xs font-bold text-gray-400 mb-2">
                 Client (destinataire)
               </p>
               <div className="space-y-1">
@@ -489,7 +485,7 @@ export default function DeliveryDetailPage() {
 
             {/* Producer */}
             <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">
+              <p className="text-xs font-bold text-gray-400 mb-2">
                 Producteur (expéditeur)
               </p>
               <div className="space-y-1">
@@ -565,7 +561,7 @@ export default function DeliveryDetailPage() {
       {delivery.notes && (
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Notes</p>
+            <p className="text-xs font-bold text-gray-400 mb-1">Notes</p>
             <p className="text-sm text-gray-700">{delivery.notes}</p>
           </CardContent>
         </Card>

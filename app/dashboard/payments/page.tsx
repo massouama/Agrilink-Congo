@@ -176,9 +176,6 @@ export default async function PaymentsPage(props: { searchParams: Promise<Search
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center">
-          <CreditCard className="w-5 h-5 text-purple-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Paiements</h1>
           <p className="text-sm text-gray-500">Historique de tous les paiements</p>
@@ -209,7 +206,7 @@ export default async function PaymentsPage(props: { searchParams: Promise<Search
           </select>
           <button
             type="submit"
-            className="clay-btn px-4 py-2 rounded-lg text-sm font-medium"
+            className="btn-main px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

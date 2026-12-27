@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
-import { Wallet, ArrowLeft, CheckCircle, Loader2, AlertTriangle } from "lucide-react";
+import { ArrowLeft, CheckCircle, Loader2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 
 type PayoutData = {
@@ -131,9 +131,6 @@ export default function PayoutDetailPage() {
       </Link>
 
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
-          <Wallet className="w-5 h-5 text-green-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Virement transporteur</h1>
           <p className="text-sm text-gray-500">Commande {payout.delivery.order.orderNumber}</p>

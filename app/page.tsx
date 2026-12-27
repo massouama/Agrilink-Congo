@@ -1,744 +1,184 @@
-import { prisma } from "@/lib/prisma";
-import { LandingNavbar } from "@/components/landing/navbar";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Leaf,
-  Users,
-  ShoppingCart,
-  Truck,
-  FileText,
-  MapPin,
-  Phone,
-  Mail,
-  CheckCircle,
-  Star,
-  TrendingUp,
-  Shield,
-  Zap,
-  Package,
-} from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { LandingFooter } from "@/components/landing/footer";
+import { LandingNavbar } from "@/components/landing/navbar";
+import { PriceBoard } from "@/components/products/price-board";
+import { prisma } from "@/lib/prisma";
+import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-// Maps a product name to a relevant emoji + gradient for visual display
-function getProductVisual(name: string): { emoji: string; from: string; to: string } {
-  const n = name.toLowerCase();
-  if (n.includes("manioc") || n.includes("cassave") || n.includes("tapioca"))
-    return { emoji: "🌿", from: "from-lime-100", to: "to-green-200" };
-  if (n.includes("banane") || n.includes("plantain"))
-    return { emoji: "🍌", from: "from-yellow-100", to: "to-amber-200" };
-  if (n.includes("tomate"))
-    return { emoji: "🍅", from: "from-red-100", to: "to-rose-200" };
-  if (n.includes("maïs") || n.includes("mais") || n.includes("corn"))
-    return { emoji: "🌽", from: "from-yellow-100", to: "to-orange-200" };
-  if (n.includes("poisson") || n.includes("tilapia") || n.includes("capitaine") || n.includes("sardine"))
-    return { emoji: "🐟", from: "from-blue-100", to: "to-cyan-200" };
-  if (n.includes("poulet") || n.includes("volaille") || n.includes("dindon"))
-    return { emoji: "🐓", from: "from-amber-100", to: "to-orange-200" };
-  if (n.includes("bœuf") || n.includes("viande") || n.includes("mouton") || n.includes("chèvre"))
-    return { emoji: "🥩", from: "from-red-100", to: "to-orange-100" };
-  if (n.includes("arachide") || n.includes("cacahuète"))
-    return { emoji: "🥜", from: "from-amber-100", to: "to-yellow-200" };
-  if (n.includes("igname") || n.includes("patate") || n.includes("pomme de terre"))
-    return { emoji: "🥔", from: "from-orange-100", to: "to-amber-200" };
-  if (n.includes("oignon") || n.includes("ail"))
-    return { emoji: "🧅", from: "from-purple-50", to: "to-pink-100" };
-  if (n.includes("piment") || n.includes("poivron"))
-    return { emoji: "🌶️", from: "from-red-100", to: "to-red-200" };
-  if (n.includes("avocat"))
-    return { emoji: "🥑", from: "from-green-100", to: "to-emerald-200" };
-  if (n.includes("mangue"))
-    return { emoji: "🥭", from: "from-orange-100", to: "to-yellow-200" };
-  if (n.includes("ananas"))
-    return { emoji: "🍍", from: "from-yellow-100", to: "to-green-100" };
-  if (n.includes("café"))
-    return { emoji: "☕", from: "from-amber-200", to: "to-stone-300" };
-  if (n.includes("cacao") || n.includes("chocolat"))
-    return { emoji: "🍫", from: "from-amber-200", to: "to-orange-300" };
-  if (n.includes("haricot") || n.includes("niébé"))
-    return { emoji: "🫘", from: "from-green-100", to: "to-teal-100" };
-  if (n.includes("feuille") || n.includes("légume"))
-    return { emoji: "🥬", from: "from-green-100", to: "to-emerald-100" };
-  if (n.includes("huile") || n.includes("palme"))
-    return { emoji: "🫙", from: "from-amber-100", to: "to-yellow-200" };
-  if (n.includes("riz"))
-    return { emoji: "🍚", from: "from-stone-50", to: "to-gray-100" };
-  // default
-  return { emoji: "🌾", from: "from-green-50", to: "to-emerald-100" };
-}
+const TRADES = [
+  {
+    verb: "Vendre",
+    who: "Producteurs",
+    text: "Publiez votre récolte avec votre prix et votre stock. Les commandes arrivent sur votre compte et la facture se crée à partir de la commande.",
+    link: "Ouvrir un compte producteur",
+  },
+  {
+    verb: "Acheter",
+    who: "Restaurants, grossistes, transformateurs, particuliers",
+    text: "Comparez les prix et les origines, commandez à plusieurs producteurs, payez par Mobile Money et gardez toutes vos factures.",
+    link: "Ouvrir un compte client",
+  },
+  {
+    verb: "Livrer",
+    who: "Transporteurs",
+    text: "Recevez des missions avec l'adresse de collecte et de livraison, et suivez ce qui vous est dû pour chaque course.",
+    link: "Ouvrir un compte transporteur",
+  },
+];
+
+const STEPS = [
+  { who: "Le client", text: "choisit ses produits et passe commande." },
+  { who: "Le producteur", text: "confirme, prépare la marchandise et émet la facture." },
+  { who: "Le client", text: "paie par Mobile Money ou par virement." },
+  { who: "Le transporteur", text: "collecte au champ et livre à l'adresse indiquée." },
+];
+
+const CROPS = [
+  "Manioc", "Plantain", "Maïs", "Igname", "Arachide", "Tomate", "Piment", "Oignon", "Mangue",
+  "Avocat", "Ananas", "Poisson", "Poulet", "Café", "Cacao", "Huile de palme",
+];
+
+const FAQ = [
+  {
+    q: "L'inscription est-elle gratuite ?",
+    a: "Oui, pour les clients, les producteurs et les transporteurs. Une commission de 5 % s'ajoute au montant de chaque commande.",
+  },
+  {
+    q: "Pourquoi mon compte producteur est-il en attente ?",
+    a: "Notre équipe vérifie chaque producteur et chaque transporteur avant de l'activer. Comptez 24 à 48 heures. Les comptes clients sont actifs tout de suite.",
+  },
+  {
+    q: "Comment payer ?",
+    a: "Par Mobile Money, par virement, en espèces ou par chèque. Le choix se fait au moment de régler la facture.",
+  },
+  {
+    q: "Puis-je voir les prix sans compte ?",
+    a: "Oui, tous les prix sont publics. Le compte n'est nécessaire que pour commander.",
+  },
+];
 
 export default async function LandingPage() {
-  const [products, productCount, producerCount, orderCount] = await Promise.all([
-    prisma.product.findMany({
-      where: { status: "PUBLISHED", stock: { gt: 0 } },
-      include: { producer: { select: { name: true, city: true } } },
-      take: 6,
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.product.count({ where: { status: "PUBLISHED" } }),
-    prisma.user.count({ where: { role: "PRODUCER", status: "ACTIVE" } }),
-    prisma.order.count({ where: { status: { not: "DRAFT" } } }),
-  ]);
+  const products = await prisma.product.findMany({
+    where: { status: "PUBLISHED", stock: { gt: 0 } },
+    include: { producer: { select: { name: true, city: true } } },
+    take: 6,
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
-    <div className="min-h-screen">
+    <>
       <LandingNavbar />
 
-      {/* ───── HERO ───── */}
-      <section id="accueil" className="relative overflow-hidden bg-gradient-to-br from-green-700 via-green-600 to-emerald-500">
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-20 w-96 h-96 bg-white rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/20 rounded-full text-white/90 text-sm font-medium mb-6">
-              <Leaf className="w-4 h-4" />
-              Plateforme agricole digitale du Congo
-            </div>
-            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white leading-tight mb-6">
-              Connectons les{" "}
-              <span className="text-green-200">agriculteurs</span>{" "}
-              congolais aux marchés
+      <section className="flag-ground">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-20">
+          <div>
+            <h1 className="text-6xl leading-[0.92] text-ink sm:text-7xl xl:text-8xl">
+              Les prix du marché, fixés par ceux qui cultivent
             </h1>
-            <p className="text-lg lg:text-xl text-green-100 mb-10 leading-relaxed max-w-2xl">
-              Agrilink Congo est la première plateforme numérique qui met en relation directe les producteurs agricoles,
-              les clients et les transporteurs au Congo. Simplifiez vos échanges, sécurisez vos paiements et
-              développez votre activité.
+            <p className="mt-6 max-w-md text-lg text-ink">
+              Agrilink relie les producteurs du Congo à leurs clients et aux transporteurs. Commande,
+              facture, paiement et livraison se suivent au même endroit.
             </p>
-            <div className="flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Link href="/products" className="btn-main px-6 py-3.5 font-semibold">
+                Voir tous les prix
+              </Link>
               <Link
                 href="/auth/register"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-white text-green-700 font-bold rounded-xl hover:bg-green-50 transition-colors shadow-lg"
+                className="font-semibold text-ink underline decoration-2 underline-offset-4 hover:decoration-4"
               >
-                Commencer maintenant
-                <ArrowRight className="w-4 h-4" />
+                Vendre ma récolte
               </Link>
+            </div>
+          </div>
+
+          <div id="prix" className="border-2 border-ink bg-white p-4 sm:p-6">
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <h2 className="text-3xl text-ink">Mercuriale</h2>
+              <p className="text-sm text-gray-600">{formatDate(new Date())}</p>
+            </div>
+            {products.length > 0 ? (
+              <PriceBoard products={products} />
+            ) : (
+              <p className="border-y-2 border-ink py-8 text-gray-600">
+                Aucun produit en vente aujourd'hui. Les prochains prix publiés par les producteurs
+                s'afficheront ici.
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section id="metiers" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20 sm:px-6 lg:py-28">
+        <div className="divide-y-2 divide-ink border-y-2 border-ink">
+          {TRADES.map((trade) => (
+            <div key={trade.verb} className="grid gap-4 py-8 lg:grid-cols-[1fr_1.4fr_15rem] lg:items-center lg:gap-12">
+              <h2 className="text-6xl leading-none text-green-700 lg:text-7xl">{trade.verb}</h2>
+              <div>
+                <p className="font-semibold text-ink">{trade.who}</p>
+                <p className="mt-1 max-w-prose text-gray-600">{trade.text}</p>
+              </div>
               <Link
-                href="/products"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-white/15 text-white font-semibold rounded-xl hover:bg-white/25 transition-colors border border-white/30"
+                href="/auth/register"
+                className="justify-self-start font-semibold text-ink underline decoration-sun decoration-4 underline-offset-4 hover:bg-sun"
               >
-                Voir les produits
+                {trade.link}
               </Link>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* ───── STATS ───── */}
-      <section className="glass-bar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-3 divide-x divide-gray-100">
-            {[
-              { value: `${productCount}+`, label: "Produits disponibles" },
-              { value: `${producerCount}+`, label: "Producteurs actifs" },
-              { value: `${orderCount}+`, label: "Commandes traitées" },
-            ].map((stat) => (
-              <div key={stat.label} className="py-8 px-6 text-center">
-                <div className="text-3xl font-extrabold text-green-700 mb-1">{stat.value}</div>
-                <div className="text-sm text-gray-500 font-medium">{stat.label}</div>
-              </div>
+      <section id="commande" className="scroll-mt-16 bg-green-700 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <h2 className="max-w-2xl text-5xl leading-none sm:text-6xl">
+            Une commande, du champ à la porte
+          </h2>
+          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((step, i) => (
+              <li key={step.text} className="border-t-2 border-sun pt-4">
+                <span className="sign text-5xl leading-none text-sun">{i + 1}</span>
+                <p className="mt-3 text-lg leading-snug">
+                  <strong>{step.who}</strong> {step.text}
+                </p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* ───── À PROPOS ───── */}
-      <section id="a-propos" className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">À propos</p>
-              <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-6 leading-tight">
-                Digitaliser l'agriculture congolaise pour mieux nourrir le pays
-              </h2>
-              <p className="text-gray-600 leading-relaxed mb-6">
-                Agrilink Congo est née d'un constat simple : les producteurs agricoles congolais peinent à trouver des
-                débouchés stables pour leurs récoltes, tandis que les clients professionnels manquent de visibilité sur
-                l'offre locale. Notre plateforme comble ce fossé grâce à la technologie.
-              </p>
-              <p className="text-gray-600 leading-relaxed mb-8">
-                Nous couvrons l'ensemble de la chaîne de valeur agricole : de la mise en vente des produits à la
-                livraison finale, en passant par la gestion des commandes, la facturation automatique et le suivi
-                des paiements en temps réel.
-              </p>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {[
-                  "Transactions sécurisées",
-                  "Facturation automatique",
-                  "Suivi en temps réel",
-                  "Support dédié",
-                ].map((item) => (
-                  <div key={item} className="flex items-center gap-2.5 text-sm text-gray-700 font-medium">
-                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Values cards */}
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                {
-                  icon: <Shield className="w-6 h-6 text-green-600" />,
-                  title: "Confiance",
-                  desc: "Vérification des comptes et transactions sécurisées pour tous les acteurs.",
-                },
-                {
-                  icon: <Zap className="w-6 h-6 text-green-600" />,
-                  title: "Rapidité",
-                  desc: "Commande passée et confirmée en quelques clics, livraison organisée immédiatement.",
-                },
-                {
-                  icon: <TrendingUp className="w-6 h-6 text-green-600" />,
-                  title: "Croissance",
-                  desc: "Des outils de gestion pour développer votre activité agricole durablement.",
-                },
-                {
-                  icon: <Users className="w-6 h-6 text-green-600" />,
-                  title: "Communauté",
-                  desc: "Un réseau solide d'acteurs engagés pour l'agriculture congolaise.",
-                },
-              ].map((card) => (
-                <div key={card.title} className="clay clay-lift p-5">
-                  <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center mb-3">
-                    {card.icon}
-                  </div>
-                  <h3 className="font-bold text-gray-900 mb-1">{card.title}</h3>
-                  <p className="text-xs text-gray-500 leading-relaxed">{card.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───── SERVICES ───── */}
-      <section id="services" className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">Nos services</p>
-            <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-4">
-              Une solution pour chaque acteur de la filière
-            </h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">
-              Que vous soyez producteur, client ou transporteur, Agrilink Congo propose des outils adaptés
-              à vos besoins spécifiques.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Producteurs */}
-            <div className="clay clay-lift rounded-2xl p-8">
-              <div className="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center mb-5">
-                <Leaf className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Pour les producteurs</h3>
-              <p className="text-gray-600 text-sm mb-5 leading-relaxed">
-                Publiez vos produits, gérez vos stocks, recevez des commandes et suivez vos paiements
-                depuis un seul espace de travail.
-              </p>
-              <ul className="space-y-2.5">
-                {[
-                  "Mise en vente simplifiée",
-                  "Gestion des commandes",
-                  "Facturation automatique",
-                  "Suivi des paiements",
-                  "Tableau de bord analytique",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-gray-700">
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Clients */}
-            <div className="clay clay-lift rounded-2xl p-8">
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mb-5">
-                <ShoppingCart className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Pour les clients</h3>
-              <p className="text-gray-600 text-sm mb-5 leading-relaxed">
-                Restaurants, hôtels, distributeurs ou particuliers — parcourez le catalogue, passez vos commandes en toute confiance
-                et bénéficiez d'un suivi complet de bout en bout.
-              </p>
-              <ul className="space-y-2.5">
-                {[
-                  "Catalogue de produits",
-                  "Commande en ligne sécurisée",
-                  "Suivi de livraison",
-                  "Historique des achats",
-                  "Paiement multi-méthodes",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-gray-700">
-                    <CheckCircle className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Transporteurs */}
-            <div className="clay clay-lift rounded-2xl p-8">
-              <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center mb-5">
-                <Truck className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Pour les transporteurs</h3>
-              <p className="text-gray-600 text-sm mb-5 leading-relaxed">
-                Recevez des missions de livraison, optimisez vos tournées et gérez vos interventions
-                directement depuis la plateforme.
-              </p>
-              <ul className="space-y-2.5">
-                {[
-                  "Missions de livraison",
-                  "Suivi des itinéraires",
-                  "Gestion des statuts",
-                  "Communication avec les parties",
-                  "Historique des livraisons",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-sm text-gray-700">
-                    <CheckCircle className="w-4 h-4 text-orange-500 flex-shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───── SECTEURS ───── */}
-      <section id="secteurs" className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">Domaines & secteurs</p>
-            <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-4">
-              Tous les secteurs agricoles couverts
-            </h2>
-            <p className="text-gray-500 max-w-2xl mx-auto">
-              De la culture vivrière à l'aquaculture, notre plateforme accompagne l'ensemble des
-              filières agricoles de la République du Congo.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {[
-              { emoji: "🌾", title: "Agriculture vivrière", desc: "Manioc, maïs, igname, plantain" },
-              { emoji: "🥬", title: "Maraîchage", desc: "Légumes, feuilles, tubercules" },
-              { emoji: "🐄", title: "Élevage", desc: "Bovins, ovins, caprins, porcins" },
-              { emoji: "🐟", title: "Pêche & Aquaculture", desc: "Poissons, crevettes, produits lacustres" },
-              { emoji: "🌺", title: "Cultures de rente", desc: "Café, cacao, palmier à huile" },
-              { emoji: "🍌", title: "Fruits tropicaux", desc: "Bananes, mangues, avocats, ananas" },
-              { emoji: "🐔", title: "Aviculture", desc: "Poulets, dindes, œufs de ferme" },
-              { emoji: "🥜", title: "Légumineuses", desc: "Arachides, soja, niébé, haricots" },
-            ].map((sector) => (
-              <div
-                key={sector.title}
-                className="clay clay-lift p-5 group"
-              >
-                <div className="text-3xl mb-3">{sector.emoji}</div>
-                <h3 className="font-bold text-gray-900 text-sm mb-1 group-hover:text-green-700 transition-colors">
-                  {sector.title}
-                </h3>
-                <p className="text-xs text-gray-500">{sector.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───── PRODUITS DISPONIBLES ───── */}
-      <section id="produits" className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-12">
-            <div>
-              <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">Produits disponibles</p>
-              <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900">
-                Des produits frais du Congo
-              </h2>
-            </div>
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+        <h2 className="text-2xl text-gray-600">Chercher un prix</h2>
+        <p className="sign mt-4 flex flex-wrap gap-x-6 gap-y-1 text-4xl text-ink sm:text-6xl">
+          {CROPS.map((crop) => (
             <Link
-              href="/products"
-              className="hidden sm:inline-flex items-center gap-2 text-green-700 font-semibold text-sm hover:gap-3 transition-all"
+              key={crop}
+              href={`/products?search=${encodeURIComponent(crop)}`}
+              className="hover:bg-sun"
             >
-              Voir tous les produits <ArrowRight className="w-4 h-4" />
+              {crop}
             </Link>
-          </div>
-
-          {products.length === 0 ? (
-            <div className="text-center py-16 bg-gray-50 rounded-2xl">
-              <Package className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 font-medium">Aucun produit disponible pour le moment</p>
-              <p className="text-gray-400 text-sm mt-1">Revenez bientôt !</p>
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {products.map((product) => (
-                <div
-                  key={product.id}
-                  className="clay clay-lift overflow-hidden group"
-                >
-                  {/* Product visual */}
-                  {(() => {
-                    const visual = getProductVisual(product.name);
-                    return (
-                      <div className={`h-44 bg-gradient-to-br ${visual.from} ${visual.to} flex items-center justify-center relative overflow-hidden`}>
-                        {product.imageUrl ? (
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <>
-                            {/* Decorative background circle */}
-                            <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/20 rounded-full" />
-                            <div className="absolute -top-3 -left-3 w-16 h-16 bg-white/20 rounded-full" />
-                            <span className="text-6xl drop-shadow-sm group-hover:scale-110 transition-transform duration-300 relative z-10">
-                              {visual.emoji}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  <div className="p-5">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">
-                        {product.name}
-                      </h3>
-                      <span className="text-xs bg-green-50 text-green-700 font-semibold px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
-                        {product.unit}
-                      </span>
-                    </div>
-                    {product.description && (
-                      <p className="text-sm text-gray-500 mb-3 line-clamp-2">{product.description}</p>
-                    )}
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-lg font-extrabold text-green-700">
-                          {formatCurrency(Number(product.price))}
-                        </p>
-                        <p className="text-xs text-gray-400">par {product.unit}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-gray-500 font-medium">{product.producer.name}</p>
-                        {product.producer.city && (
-                          <p className="text-xs text-gray-400 flex items-center gap-0.5 justify-end mt-0.5">
-                            <MapPin className="w-3 h-3" />
-                            {product.producer.city}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between">
-                      <span className="text-xs text-gray-500">
-                        Stock : <span className="font-semibold text-gray-700">{product.stock} {product.unit}</span>
-                      </span>
-                      <Link
-                        href="/auth/register"
-                        className="text-xs text-green-600 font-semibold hover:underline"
-                      >
-                        Commander →
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="text-center mt-8 sm:hidden">
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 px-5 py-2.5 border border-green-600 text-green-700 font-semibold text-sm rounded-lg hover:bg-green-50 transition-colors"
-            >
-              Voir tous les produits <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
+          ))}
+        </p>
       </section>
 
-      {/* ───── COMMENT ÇA MARCHE ───── */}
-      <section id="comment-ca-marche" className="py-20 lg:py-28 bg-green-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className="text-green-300 font-semibold text-sm uppercase tracking-widest mb-3">Fonctionnement</p>
-            <h2 className="text-3xl lg:text-4xl font-extrabold text-white mb-4">
-              Commencez en quelques minutes
-            </h2>
-            <p className="text-green-200 max-w-2xl mx-auto">
-              Un processus simple et guidé pour rejoindre la communauté Agrilink Congo.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                step: "01",
-                title: "Créez votre compte",
-                desc: "Inscrivez-vous gratuitement en choisissant votre profil : client, producteur ou transporteur.",
-                icon: <Users className="w-6 h-6" />,
-              },
-              {
-                step: "02",
-                title: "Parcourez ou publiez",
-                desc: "Explorez les produits disponibles ou publiez votre offre sur la plateforme.",
-                icon: <Package className="w-6 h-6" />,
-              },
-              {
-                step: "03",
-                title: "Passez votre commande",
-                desc: "Sélectionnez vos produits, confirmez la commande et choisissez le mode de paiement.",
-                icon: <ShoppingCart className="w-6 h-6" />,
-              },
-              {
-                step: "04",
-                title: "Recevez votre livraison",
-                desc: "Suivez votre commande en temps réel jusqu'à la livraison à votre adresse.",
-                icon: <Truck className="w-6 h-6" />,
-              },
-            ].map((item, i) => (
-              <div key={item.step} className="relative group/step">
-                {i < 3 && (
-                  <div className="hidden lg:block absolute top-8 left-full w-full h-0.5 bg-green-500 z-0 -translate-x-6" />
-                )}
-                <div className="relative bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 z-10 transition-all duration-300 group-hover/step:bg-white/20 group-hover/step:border-white/50 group-hover/step:-translate-y-2 group-hover/step:shadow-2xl group-hover/step:shadow-green-900/30 cursor-default">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-4xl font-extrabold text-green-300/60 transition-colors group-hover/step:text-green-200/80">
-                      {item.step}
-                    </span>
-                    <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-white transition-all duration-300 group-hover/step:bg-white group-hover/step:text-green-700 group-hover/step:scale-110">
-                      {item.icon}
-                    </div>
-                  </div>
-                  <h3 className="font-bold text-white mb-2 transition-colors group-hover/step:text-green-100">
-                    {item.title}
-                  </h3>
-                  <p className="text-green-200 text-sm leading-relaxed transition-colors group-hover/step:text-green-100">
-                    {item.desc}
-                  </p>
-                </div>
+      <section id="faq" className="scroll-mt-16 border-t border-gray-200 bg-gray-50">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_2fr]">
+          <h2 className="text-5xl leading-none text-ink">Avant de commencer</h2>
+          <dl className="space-y-8">
+            {FAQ.map((item) => (
+              <div key={item.q}>
+                <dt className="text-lg font-semibold text-ink">{item.q}</dt>
+                <dd className="mt-1 max-w-prose text-gray-600">{item.a}</dd>
               </div>
             ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <Link
-              href="/auth/register"
-              className="inline-flex items-center gap-2 px-7 py-4 bg-white text-green-700 font-bold rounded-xl hover:bg-green-50 transition-colors shadow-lg text-base"
-            >
-              Rejoindre la plateforme <ArrowRight className="w-5 h-5" />
-            </Link>
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* ───── FAQ ───── */}
-      <section id="faq" className="py-20 lg:py-28">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">FAQ</p>
-            <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900">
-              Questions fréquentes
-            </h2>
-          </div>
-
-          <div className="space-y-3">
-            {[
-              {
-                q: "L'inscription est-elle gratuite ?",
-                a: "Oui, l'inscription sur Agrilink Congo est entièrement gratuite pour tous les types d'utilisateurs (clients, producteurs et transporteurs). Seule une petite commission sur les transactions peut s'appliquer pour les producteurs.",
-              },
-              {
-                q: "Comment fonctionne la vérification du compte producteur ?",
-                a: "Après votre inscription en tant que producteur, votre compte est soumis à validation par notre équipe. Ce processus garantit la qualité et la fiabilité des offres sur la plateforme. La validation prend généralement 24 à 48 heures.",
-              },
-              {
-                q: "Quels modes de paiement sont acceptés ?",
-                a: "Nous acceptons le Mobile Money (MTN, Airtel), les virements bancaires, les espèces via nos agents partenaires et les chèques pour les entreprises enregistrées.",
-              },
-              {
-                q: "Comment sont gérées les livraisons ?",
-                a: "Les livraisons sont organisées via notre réseau de transporteurs partenaires. Vous pouvez suivre l'état de votre livraison en temps réel depuis votre tableau de bord.",
-              },
-              {
-                q: "Puis-je acheter sans compte ?",
-                a: "Vous pouvez consulter le catalogue de produits sans compte. Pour passer une commande, il vous faudra créer un compte client, ce qui ne prend que 2 minutes.",
-              },
-              {
-                q: "La plateforme est-elle disponible en dehors de Brazzaville ?",
-                a: "Agrilink Congo est disponible sur tout le territoire national. Nous avons des producteurs et des transporteurs dans les principales villes : Brazzaville, Pointe-Noire, Dolisie et dans les zones rurales environnantes.",
-              },
-            ].map((item) => (
-              <details
-                key={item.q}
-                className="group clay overflow-hidden"
-              >
-                <summary className="flex items-center justify-between px-6 py-4 cursor-pointer font-semibold text-gray-900 hover:bg-gray-50 transition-colors list-none">
-                  {item.q}
-                  <span className="ml-4 flex-shrink-0 w-5 h-5 bg-green-50 rounded-full flex items-center justify-center text-green-600 group-open:rotate-45 transition-transform text-lg font-light">
-                    +
-                  </span>
-                </summary>
-                <div className="px-6 pb-5 text-gray-600 text-sm leading-relaxed border-t border-gray-50 pt-4">
-                  {item.a}
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───── CONTACT ───── */}
-      <section id="contact" className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-start">
-            <div>
-              <p className="text-green-700 font-semibold text-sm uppercase tracking-widest mb-3">Contact</p>
-              <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-5">
-                Prenez contact avec nous
-              </h2>
-              <p className="text-gray-600 leading-relaxed mb-8">
-                Une question sur la plateforme, un partenariat à discuter ou un problème technique ?
-                Notre équipe est disponible pour vous aider.
-              </p>
-
-              <div className="space-y-5">
-                {[
-                  {
-                    icon: <MapPin className="w-5 h-5 text-green-600" />,
-                    title: "Adresse",
-                    value: "Avenue de la Paix, Brazzaville, République du Congo",
-                  },
-                  {
-                    icon: <Phone className="w-5 h-5 text-green-600" />,
-                    title: "Téléphone",
-                    value: "+242 06 XXX XX XX",
-                  },
-                  {
-                    icon: <Mail className="w-5 h-5 text-green-600" />,
-                    title: "Email",
-                    value: "contact@agrilink.cg",
-                  },
-                ].map((item) => (
-                  <div key={item.title} className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-                      {item.icon}
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-0.5">{item.title}</p>
-                      <p className="text-gray-900 font-medium">{item.value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Contact form */}
-            <div className="clay rounded-2xl p-8">
-              <h3 className="text-lg font-bold text-gray-900 mb-6">Envoyez-nous un message</h3>
-              <form className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Prénom et nom</label>
-                    <input
-                      type="text"
-                      placeholder="Jean Dupont"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
-                    <input
-                      type="email"
-                      placeholder="vous@exemple.cg"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Sujet</label>
-                  <input
-                    type="text"
-                    placeholder="Objet de votre message"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Message</label>
-                  <textarea
-                    rows={5}
-                    placeholder="Décrivez votre demande..."
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="clay-btn w-full py-3 font-bold rounded-lg text-sm"
-                >
-                  Envoyer le message
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───── FOOTER ───── */}
-      <footer className="bg-gray-900 text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-            {/* Brand */}
-            <div className="lg:col-span-2">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
-                  <Leaf className="w-4 h-4 text-white" />
-                </div>
-                <span className="font-bold text-lg">Agrilink Congo</span>
-              </div>
-              <p className="text-gray-400 text-sm leading-relaxed max-w-sm">
-                La première plateforme digitale qui connecte les producteurs agricoles congolais
-                aux acheteurs et aux transporteurs sur tout le territoire national.
-              </p>
-            </div>
-
-            {/* Liens */}
-            <div>
-              <h4 className="font-bold text-sm uppercase tracking-wide text-gray-300 mb-4">Navigation</h4>
-              <ul className="space-y-2.5 text-sm text-gray-400">
-                <li><a href="#a-propos" className="hover:text-green-400 transition-colors">À propos</a></li>
-                <li><a href="#services" className="hover:text-green-400 transition-colors">Nos services</a></li>
-                <li><a href="#secteurs" className="hover:text-green-400 transition-colors">Secteurs</a></li>
-                <li><Link href="/products" className="hover:text-green-400 transition-colors">Produits</Link></li>
-                <li><a href="#contact" className="hover:text-green-400 transition-colors">Contact</a></li>
-              </ul>
-            </div>
-
-            {/* Compte */}
-            <div>
-              <h4 className="font-bold text-sm uppercase tracking-wide text-gray-300 mb-4">Mon compte</h4>
-              <ul className="space-y-2.5 text-sm text-gray-400">
-                <li><Link href="/auth/login" className="hover:text-green-400 transition-colors">Connexion</Link></li>
-                <li><Link href="/auth/register" className="hover:text-green-400 transition-colors">Créer un compte</Link></li>
-                <li><Link href="/auth/login?callbackUrl=/dashboard" className="hover:text-green-400 transition-colors">Tableau de bord</Link></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-            <p>© {new Date().getFullYear()} Agrilink Congo. Tous droits réservés.</p>
-            <p>Fait avec ❤️ pour l'agriculture congolaise</p>
-          </div>
-        </div>
-      </footer>
-    </div>
+      <LandingFooter />
+    </>
   );
 }

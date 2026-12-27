@@ -4,7 +4,7 @@ import { OrderStatus } from "@prisma/client";
 import { StatusBadge } from "@/components/status/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { ShoppingCart, Package } from "lucide-react";
+import { Package } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -183,9 +183,6 @@ export default async function OrdersPage(props: { searchParams: Promise<SearchPa
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
-          <ShoppingCart className="w-5 h-5 text-orange-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Commandes</h1>
           <p className="text-sm text-gray-500">Suivi de toutes les commandes</p>
@@ -216,7 +213,7 @@ export default async function OrdersPage(props: { searchParams: Promise<SearchPa
           </select>
           <button
             type="submit"
-            className="clay-btn px-4 py-2 rounded-lg text-sm font-medium"
+            className="btn-main px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

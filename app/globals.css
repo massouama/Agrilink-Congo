@@ -1,209 +1,120 @@
 @import "tailwindcss";
-@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/archivo/wdth.css";
 
+/* Green, yellow and red are those of the Congolese flag, used flat like sign paint. */
 @theme {
-  --font-sans: "Nunito Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: var(--font-sans);
 
-  --color-primary: #15803d;
+  --color-primary: #00693e;
   --color-primary-foreground: #ffffff;
-  --color-background: #e6f0e8;
-  --color-foreground: #14231a;
-  --color-clay: #f5faf5;
+  --color-background: #ffffff;
+  --color-foreground: #14201a;
+  --color-ink: #14201a;
+  --color-sun: #fcd116;
+  --color-chili: #d21f1b;
 
-  --color-green-50: #dcf3e2;
-  --color-gray-50: #edf4ee;
-  --color-gray-100: #dfeae1;
-  --color-gray-200: #cbdacf;
-  --color-gray-300: #a9bdb0;
-  --color-gray-400: #5f7468;
-  --color-gray-500: #4d6156;
-  --color-gray-600: #3d4f45;
+  --color-green-50: #e9f3ed;
+  --color-green-100: #d0e6d9;
+  --color-green-200: #a5cfb7;
+  --color-green-500: #008751;
+  --color-green-600: #007547;
+  --color-green-700: #00693e;
+  --color-green-800: #00502f;
+  --color-green-900: #003d24;
 
-  --radius-md: 0.75rem;
-  --radius-lg: 0.95rem;
-  --radius-xl: 1.4rem;
-  --radius-2xl: 1.9rem;
-}
+  --color-gray-50: #f4f6f4;
+  --color-gray-100: #e3e8e4;
+  --color-gray-200: #cdd5cf;
+  --color-gray-300: #a9b4ac;
+  --color-gray-400: #67736b;
+  --color-gray-500: #55615a;
+  --color-gray-600: #414c45;
+  --color-gray-700: #303a34;
+  --color-gray-900: #14201a;
 
-:root {
-  --clay-shadow:
-    8px 10px 24px rgb(38 84 56 / 0.15),
-    -6px -6px 16px rgb(255 255 255 / 0.75),
-    inset 3px 3px 6px rgb(255 255 255 / 0.95),
-    inset -4px -5px 10px rgb(38 84 56 / 0.09);
-  --glass-shadow:
-    0 18px 40px rgb(22 74 44 / 0.2),
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 1px 0 0 rgb(255 255 255 / 0.6),
-    inset 0 -10px 20px rgb(255 255 255 / 0.3),
-    inset 0 -1px 0 rgb(22 74 44 / 0.12);
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
 }
 
 body {
   color: var(--color-foreground);
-  font-family: var(--font-sans);
   background-color: var(--color-background);
+  font-family: var(--font-sans);
 }
 
-/* Colour behind the surfaces: without it, glass has nothing to refract. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(38rem 30rem at 12% 18%, rgb(74 190 110 / 0.42), transparent 70%),
-    radial-gradient(34rem 30rem at 88% 30%, rgb(250 204 80 / 0.38), transparent 70%),
-    radial-gradient(42rem 32rem at 62% 92%, rgb(70 180 190 / 0.32), transparent 70%);
+h1,
+h2,
+.sign {
+  font-stretch: 70%;
+  font-weight: 800;
+  word-spacing: 0.08em;
+  text-wrap: balance;
+}
+
+main h1 {
+  font-size: 2.25rem;
+  line-height: 1.05;
+}
+
+.font-mono {
+  white-space: nowrap;
+}
+
+table,
+.figures {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 @layer components {
-  /*
-   * The surface is painted by ::before. A backdrop-filter or transform on the element itself
-   * would trap the position:fixed overlays (menus, modals) rendered inside it.
-   */
-  .clay {
-    position: relative;
-    isolation: isolate;
-    border-radius: var(--radius-xl);
+  .sheet {
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-lg);
+    background-color: #fff;
   }
 
-  .clay::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--color-clay);
-    pointer-events: none;
-    transition: background-color 0.35s ease;
-  }
-
-  .clay {
-    box-shadow: var(--clay-shadow);
-    transition:
-      box-shadow 0.35s ease,
-      translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-  }
-
-  /* Band of light that crosses the surface when it turns to glass. */
-  .clay-lift::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.6) 50%, transparent 65%)
-      no-repeat 150% 0 / 250% 100%;
-  }
-
-  .clay-btn {
+  .btn-main {
+    border-radius: var(--radius-lg);
+    background-color: var(--color-green-700);
     color: #fff;
-    background-color: #15803d;
-    box-shadow:
-      4px 6px 14px rgb(21 100 52 / 0.32),
-      inset 2px 2px 5px rgb(255 255 255 / 0.35),
-      inset -3px -4px 8px rgb(5 46 22 / 0.35);
-    transition:
-      background-color 0.3s ease,
-      box-shadow 0.3s ease,
-      scale 0.15s ease;
+    transition: background-color 0.12s;
   }
 
-  .clay-btn:active:not(:disabled) {
-    scale: 0.97;
-    box-shadow:
-      inset 3px 4px 9px rgb(5 46 22 / 0.5),
-      inset -2px -2px 5px rgb(255 255 255 / 0.15);
+  .btn-main:hover:not(:disabled) {
+    background-color: var(--color-ink);
   }
 
-  .clay-btn:focus-visible {
-    outline: 3px solid #15803d;
-    outline-offset: 3px;
+  .menu-pop {
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-lg);
+    background-color: #fff;
   }
 
-  .glass-bar {
-    background-color: rgb(245 250 245 / 0.78);
-    backdrop-filter: blur(18px) saturate(1.7);
-    box-shadow:
-      0 6px 20px rgb(38 84 56 / 0.1),
-      inset 0 -1px 0 rgb(255 255 255 / 0.8);
-  }
-
-  .clay .overflow-x-auto {
-    border-radius: var(--radius-xl);
-  }
-
-  .clay-pop {
-    border-radius: var(--radius-xl);
-    background-color: var(--color-clay);
-    box-shadow:
-      0 18px 40px rgb(22 74 44 / 0.25),
-      inset 2px 2px 5px #fff;
-  }
-
-  @media (hover: hover) {
-    .clay:hover {
-      box-shadow: var(--glass-shadow);
-    }
-
-    .clay:hover::before {
-      background-color: rgb(245 250 245 / 0.62);
-      backdrop-filter: blur(14px) saturate(1.8);
-    }
-
-    .clay-lift:hover {
-      translate: 0 -5px;
-    }
-
-    .clay-lift:hover::before {
-      background-color: rgb(245 250 245 / 0.42);
-    }
-
-    .clay-lift:hover::after {
-      opacity: 1;
-      background-position: -50% 0;
-      transition: background-position 0.9s ease;
-    }
-
-    .clay-btn:hover:not(:disabled) {
-      background-color: rgb(21 112 54 / 0.86);
-      backdrop-filter: blur(10px) saturate(1.8);
-      box-shadow:
-        0 10px 24px rgb(21 100 52 / 0.35),
-        inset 0 1px 0 rgb(255 255 255 / 0.75),
-        inset 0 -8px 14px rgb(255 255 255 / 0.14);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .glass-bar,
-    .clay:hover::before {
-      background-color: var(--color-clay);
-      backdrop-filter: none;
-    }
+  /* The flag's diagonal. */
+  .flag-ground {
+    background: linear-gradient(112deg, var(--color-sun) 0 62%, var(--color-green-700) 62.05%);
   }
 }
 
-input:where(:not([type="checkbox"], [type="radio"])),
-textarea,
-select {
-  background-color: #fbfdfb;
-  box-shadow:
-    inset 2px 3px 6px rgb(38 84 56 / 0.13),
-    inset -2px -2px 4px #fff;
+@media (max-width: 1023px) {
+  .flag-ground {
+    background: linear-gradient(168deg, var(--color-sun) 0 56%, var(--color-green-700) 56.05%);
+  }
 }
 
 @keyframes animate-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -217,9 +128,5 @@ select {
   ::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .clay-lift:hover {
-    translate: none;
   }
 }

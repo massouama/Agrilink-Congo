@@ -1,18 +1,5 @@
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
-import {
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  TrendingUp,
-  DollarSign,
-  FileText,
-  AlertCircle,
-  BarChart3,
-} from "lucide-react";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/utils";
 
 interface KPIData {
   invoices: {
@@ -37,177 +24,96 @@ interface KPIData {
   };
 }
 
-interface KPICardProps {
-  title: string;
-  value: string | number;
-  subtitle?: string;
-  icon: React.ReactNode;
-  trend?: "up" | "down" | "neutral";
-  urgency?: "normal" | "warning" | "danger";
+interface LedgerLine {
+  label: string;
+  value: number;
   href?: string;
+  alert?: boolean;
 }
 
-function KPICard({ title, value, subtitle, icon, urgency = "normal", href }: KPICardProps) {
-  const urgencyStyles = {
-    normal: "border-gray-100",
-    warning: "border-yellow-200 bg-yellow-50",
-    danger: "border-red-200 bg-red-50",
-  };
-
-  const content = (
-    <Card className={`${urgencyStyles[urgency]} transition-all hover:shadow-md`}>
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <p className="text-sm text-gray-500 font-medium mb-1">{title}</p>
-            <p
-              className={`text-2xl font-bold ${
-                urgency === "danger"
-                  ? "text-red-700"
-                  : urgency === "warning"
-                  ? "text-yellow-700"
-                  : "text-gray-900"
-              }`}
-            >
-              {value}
-            </p>
-            {subtitle && <p className="text-xs text-gray-400 mt-1">{subtitle}</p>}
-          </div>
-          <div
-            className={`p-2 rounded-lg ${
-              urgency === "danger"
-                ? "bg-red-100"
-                : urgency === "warning"
-                ? "bg-yellow-100"
-                : "bg-green-50"
-            }`}
-          >
-            {icon}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+function Ledger({ title, lines }: { title: string; lines: LedgerLine[] }) {
+  return (
+    <div>
+      <h2 className="mb-2 text-2xl">{title}</h2>
+      <ul className="divide-y divide-gray-200 border-t-2 border-ink">
+        {lines.map(({ label, value, href, alert }) => {
+          const row = (
+            <span className="flex items-baseline justify-between py-2.5">
+              <span className={href ? "underline decoration-gray-300 underline-offset-4" : ""}>{label}</span>
+              <span
+                className={`sign text-2xl leading-none ${
+                  alert && value > 0 ? "bg-chili px-2 py-0.5 text-white" : value === 0 ? "text-gray-300" : ""
+                }`}
+              >
+                {value}
+              </span>
+            </span>
+          );
+          return (
+            <li key={label}>
+              {href ? (
+                <Link href={href} className="block hover:bg-sun">
+                  {row}
+                </Link>
+              ) : (
+                row
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
-
-  if (href) {
-    return <Link href={href}>{content}</Link>;
-  }
-
-  return content;
 }
 
 export function InvoiceKPICards({ data }: { data: KPIData }) {
+  const { amounts, invoices, orders } = data;
+  const paidShare = amounts.totalBilled > 0 ? (amounts.totalPaid / amounts.totalBilled) * 100 : 0;
+
   return (
-    <div className="space-y-6">
-      {/* Financial KPIs */}
+    <div className="figures space-y-10">
       <div>
-        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
-          Montants
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <KPICard
-            title="Total facturé"
-            value={formatCurrency(data.amounts.totalBilled)}
-            subtitle="Toutes factures"
-            icon={<BarChart3 className="w-5 h-5 text-green-600" />}
-          />
-          <KPICard
-            title="Total encaissé"
-            value={formatCurrency(data.amounts.totalPaid)}
-            subtitle="Paiements reçus"
-            icon={<CheckCircle2 className="w-5 h-5 text-green-600" />}
-          />
-          <KPICard
-            title="En attente"
-            value={formatCurrency(data.amounts.totalPending)}
-            subtitle="À encaisser"
-            icon={<Clock className="w-5 h-5 text-yellow-600" />}
-            urgency={data.amounts.totalPending > 0 ? "warning" : "normal"}
-          />
-          <KPICard
-            title="Commissions"
-            value={formatCurrency(data.amounts.totalCommission)}
-            subtitle="Revenus plateforme"
-            icon={<TrendingUp className="w-5 h-5 text-green-600" />}
-          />
+        <p className="text-gray-600">Reste à encaisser</p>
+        <p className="sign text-6xl leading-none sm:text-7xl">{formatCurrency(amounts.totalPending)}</p>
+        <div className="mt-5 h-3 bg-sun" role="img" aria-label={`${Math.round(paidShare)} % encaissé`}>
+          <div className="h-full bg-green-700" style={{ width: `${paidShare}%` }} />
         </div>
+        <dl className="mt-3 flex flex-wrap gap-x-10 gap-y-2">
+          <div>
+            <dt className="text-sm text-gray-600">Encaissé</dt>
+            <dd className="text-lg font-semibold text-green-700">{formatCurrency(amounts.totalPaid)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-gray-600">Facturé</dt>
+            <dd className="text-lg font-semibold">{formatCurrency(amounts.totalBilled)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-gray-600">Dont commission Agrilink</dt>
+            <dd className="text-lg font-semibold">{formatCurrency(amounts.totalCommission)}</dd>
+          </div>
+        </dl>
       </div>
 
-      {/* Invoice Status KPIs */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
-          Statuts des factures
-        </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          <KPICard
-            title="Payées"
-            value={data.invoices.paid}
-            icon={<CheckCircle2 className="w-5 h-5 text-green-600" />}
-            href="/dashboard/invoices/paid"
-          />
-          <KPICard
-            title="En attente"
-            value={data.invoices.pending}
-            icon={<Clock className="w-5 h-5 text-yellow-500" />}
-            urgency={data.invoices.pending > 0 ? "warning" : "normal"}
-            href="/dashboard/invoices/pending"
-          />
-          <KPICard
-            title="En retard"
-            value={data.invoices.overdue}
-            icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
-            urgency={data.invoices.overdue > 0 ? "danger" : "normal"}
-            href="/dashboard/invoices/overdue"
-          />
-          <KPICard
-            title="Contestées"
-            value={data.invoices.disputed}
-            icon={<AlertCircle className="w-5 h-5 text-red-500" />}
-            urgency={data.invoices.disputed > 0 ? "danger" : "normal"}
-          />
-          <KPICard
-            title="Brouillons"
-            value={data.invoices.draft}
-            icon={<FileText className="w-5 h-5 text-gray-400" />}
-          />
-          <KPICard
-            title="Total"
-            value={data.invoices.total}
-            icon={<DollarSign className="w-5 h-5 text-green-600" />}
-            href="/dashboard/invoices"
-          />
-        </div>
-      </div>
-
-      {/* Order Status KPIs */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
-          Commandes
-        </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <KPICard
-            title="À valider"
-            value={data.orders.pending}
-            icon={<Clock className="w-5 h-5 text-yellow-500" />}
-            urgency={data.orders.pending > 0 ? "warning" : "normal"}
-          />
-          <KPICard
-            title="En cours"
-            value={data.orders.processing}
-            icon={<TrendingUp className="w-5 h-5 text-blue-500" />}
-          />
-          <KPICard
-            title="Livrées"
-            value={data.orders.delivered}
-            icon={<CheckCircle2 className="w-5 h-5 text-green-600" />}
-          />
-          <KPICard
-            title="Litiges"
-            value={data.orders.disputed}
-            icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
-            urgency={data.orders.disputed > 0 ? "danger" : "normal"}
-          />
-        </div>
+      <div className="grid gap-10 md:grid-cols-2">
+        <Ledger
+          title={`Factures (${invoices.total})`}
+          lines={[
+            { label: "En retard", value: invoices.overdue, href: "/dashboard/invoices/overdue", alert: true },
+            { label: "Contestées", value: invoices.disputed, href: "/dashboard/invoices?status=DISPUTED", alert: true },
+            { label: "En attente", value: invoices.pending, href: "/dashboard/invoices/pending" },
+            { label: "Payées", value: invoices.paid, href: "/dashboard/invoices/paid" },
+            { label: "Brouillons", value: invoices.draft, href: "/dashboard/invoices?status=DRAFT" },
+          ]}
+        />
+        <Ledger
+          title="Commandes"
+          lines={[
+            { label: "En litige", value: orders.disputed, href: "/dashboard/orders?status=DISPUTED", alert: true },
+            { label: "À valider", value: orders.pending, href: "/dashboard/orders?status=PENDING" },
+            { label: "En cours", value: orders.processing },
+            { label: "Livrées", value: orders.delivered, href: "/dashboard/orders?status=DELIVERED" },
+          ]}
+        />
       </div>
     </div>
   );

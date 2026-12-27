@@ -3,7 +3,6 @@ import { buildInvoiceFilters } from "@/lib/permissions";
 import { InvoiceStatus } from "@prisma/client";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
 import { Card, CardContent } from "@/components/ui/card";
-import { Clock } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
@@ -46,9 +45,6 @@ export default async function PendingInvoicesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-yellow-50 flex items-center justify-center">
-          <Clock className="w-5 h-5 text-yellow-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Factures en attente</h1>
           <p className="text-sm text-gray-500">{total} facture{total > 1 ? "s" : ""} à payer</p>

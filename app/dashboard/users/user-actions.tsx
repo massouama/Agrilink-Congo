@@ -104,9 +104,9 @@ export function UserActions({ userId, currentStatus, currentRole, userName }: Us
             className="fixed inset-0 z-10"
             onClick={() => setOpen(false)}
           />
-          <div className="clay-pop absolute right-0 top-full mt-1 w-48 z-20 overflow-hidden">
+          <div className="menu-pop absolute right-0 top-full mt-1 w-48 z-20 overflow-hidden">
             <div className="px-3 py-2 border-b border-gray-50">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Statut</p>
+              <p className="text-xs font-semibold text-gray-500">Statut</p>
             </div>
             {STATUS_ACTIONS.filter((a) => a.status !== currentStatus).map((action) => (
               <button
@@ -122,7 +122,7 @@ export function UserActions({ userId, currentStatus, currentRole, userName }: Us
               </button>
             ))}
             <div className="px-3 py-2 border-t border-gray-50 mt-1">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Rôle</p>
+              <p className="text-xs font-semibold text-gray-500">Rôle</p>
             </div>
             {ROLE_ACTIONS.filter((a) => a.role !== currentRole).map((action) => (
               <button

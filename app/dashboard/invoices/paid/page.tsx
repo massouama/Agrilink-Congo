@@ -2,8 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { buildInvoiceFilters } from "@/lib/permissions";
 import { InvoiceStatus } from "@prisma/client";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2 } from "lucide-react";
+import { Card, CardContent, } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
@@ -39,9 +38,6 @@ export default async function PaidInvoicesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
-          <CheckCircle2 className="w-5 h-5 text-green-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Factures payées</h1>
           <p className="text-sm text-gray-500">{total} facture{total > 1 ? "s" : ""} intégralement réglée{total > 1 ? "s" : ""}</p>
