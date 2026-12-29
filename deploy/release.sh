@@ -54,5 +54,8 @@ if ! start; then
   echo "ÉCHEC : $ENV reste sur ${OLD}." >&2
   exit 1
 fi
-docker image prune -af --filter until=720h >/dev/null
+# Small disk: keep only the versions in use. Older ones stay on ghcr.io.
+docker images "$IMAGE" --format '{{.Repository}}:{{.Tag}}' |
+  grep -vF -e "$(current prod)" -e "$(current preprod)" | xargs -r docker rmi >/dev/null || true
+docker image prune -f >/dev/null
 echo "$ENV est en ligne sur $TAG"
