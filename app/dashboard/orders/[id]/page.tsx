@@ -145,9 +145,11 @@ export default async function OrderDetailPage({
   if (canManageStatus) {
     const all = STATUS_TRANSITIONS[order.status] ?? [];
     if (role === "PRODUCER") {
-      // Producers can only advance, not dispute/refund
-      availableTransitions = all.filter((t) =>
-        ORDER_TRANSITIONS[order.status as OrderStatus]?.includes(t.value as OrderStatus)
+      // Producers prepare the order; once it is ready, the transporter's steps move it.
+      availableTransitions = all.filter(
+        (t) =>
+          !["ASSIGNED", "IN_PICKUP", "IN_TRANSIT", "DELIVERED"].includes(t.value) &&
+          ORDER_TRANSITIONS[order.status as OrderStatus]?.includes(t.value as OrderStatus)
       );
     } else {
       availableTransitions = all;

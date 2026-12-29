@@ -306,7 +306,7 @@ export default async function CheckoutPage({ params }: PageProps) {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-gray-900">
-                          {formatCurrency(Number(p.amount))} {invoice.currency}
+                          {formatCurrency(Number(p.amount))}
                         </p>
                         <p className="text-xs text-gray-400">
                           {p.paymentMethod}
@@ -367,7 +367,7 @@ export default async function CheckoutPage({ params }: PageProps) {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-gray-900">
-                          {formatCurrency(Number(p.amount))} {invoice.currency}
+                          {formatCurrency(Number(p.amount))}
                         </p>
                         <p className="text-xs text-gray-400">
                           {p.paymentMethod}

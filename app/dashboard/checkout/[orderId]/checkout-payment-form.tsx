@@ -115,7 +115,7 @@ export function CheckoutPaymentForm({
     <div className="space-y-5">
       <p className="text-sm text-gray-500">
         Facture <strong>{invoiceNumber}</strong> · Reste à payer :{" "}
-        <strong className="text-amber-600">{formatCurrency(remaining)} {currency}</strong>
+        <strong className="text-amber-600">{formatCurrency(remaining)}</strong>
       </p>
 
       {/* CinetPay — Mobile Money */}

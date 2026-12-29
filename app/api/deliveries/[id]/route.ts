@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { syncOrderWithDelivery } from "@/lib/order-fulfilment";
 import { DeliveryStatus, EntityType, PayoutStatus } from "@prisma/client";
 
 // Fraction of the delivery fee paid to the transporter (80%)
@@ -125,6 +126,7 @@ export async function PATCH(
             : `Transporteur retiré par l'administrateur`,
         },
       });
+      await syncOrderWithDelivery(tx, delivery.orderId, updated.status, userId);
 
       return updated;
     });
@@ -171,6 +173,8 @@ export async function PATCH(
         note: note ?? null,
       },
     });
+
+    await syncOrderWithDelivery(tx, delivery.orderId, newStatus, userId);
 
     // Auto-create a transporter payout when delivery is completed
     if (newStatus === "DELIVERED" && delivery.transporterId) {

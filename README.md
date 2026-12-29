@@ -30,3 +30,14 @@ Secrets à créer dans *Settings → Secrets and variables → Actions* :
 Sans ces secrets, l'image est publiée mais rien n'est mis en ligne.
 
 Variables à définir chez l'hébergeur : `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `CINETPAY_API_KEY`, `CINETPAY_SITE_ID`.
+
+## Données de démonstration
+
+Pour voir la plateforme en activité (producteurs, commandes, factures et livraisons inventés), après `npm run db:seed` :
+
+```bash
+npm run db:demo         # ajoute les données
+npm run db:demo:clear   # les retire, ainsi que les commandes passées sur ces produits
+```
+
+À ne pas lancer sur la base de production.

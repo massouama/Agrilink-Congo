@@ -120,7 +120,7 @@ async function TransporterDashboard({ userId }: { userId: string }) {
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">Gains totaux</p>
             </div>
-            <p className="sign text-3xl text-gray-900">
+            <p className="sign text-2xl sm:text-3xl text-gray-900">
               {formatCurrency(totalEarnings)}
             </p>
             <Link href="/dashboard/earnings" className="text-xs text-green-600 hover:underline mt-1 block">
@@ -133,7 +133,7 @@ async function TransporterDashboard({ userId }: { userId: string }) {
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">À recevoir</p>
             </div>
-            <p className="sign text-3xl text-gray-900">
+            <p className="sign text-2xl sm:text-3xl text-gray-900">
               {formatCurrency(pendingEarningsAmount)}
             </p>
             <p className="text-xs text-gray-400 mt-1">en attente de virement</p>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/permissions";
+import { applyOrderSideEffects } from "@/lib/order-fulfilment";
 import { isValidOrderTransition } from "@/lib/status-transitions";
 import { OrderStatus, EntityType } from "@prisma/client";
 import { z } from "zod";
@@ -69,6 +70,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         note,
       },
     });
+
+    await applyOrderSideEffects(tx, id, newStatus, session.user.id);
 
     return o;
   });
