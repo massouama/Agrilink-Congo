@@ -52,12 +52,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Facture introuvable" }, { status: 404 });
   }
 
-  if (!canRegisterPayment(session, invoice)) {
+  if (!canRegisterPayment(session)) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
   }
 
   // Cannot pay cancelled or refunded invoices
-  if ([InvoiceStatus.CANCELLED, InvoiceStatus.REFUNDED].includes(invoice.status)) {
+  if (invoice.status === InvoiceStatus.CANCELLED || invoice.status === InvoiceStatus.REFUNDED) {
     return NextResponse.json(
       { error: `Impossible d'enregistrer un paiement pour une facture en statut: ${invoice.status}` },
       { status: 400 }
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
       data: {
         invoiceId,
         orderId: invoice.orderId,
-        payerId: session.user.id,
+        payerId: invoice.buyerId,
         amount,
         currency: invoice.currency,
         paymentMethod,

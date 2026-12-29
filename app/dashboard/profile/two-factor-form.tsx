@@ -178,7 +178,7 @@ export function TwoFactorForm() {
         <button
           onClick={handleSetup}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
+          className="btn-main flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4" />}
           Activer la 2FA
@@ -246,7 +246,7 @@ export function TwoFactorForm() {
               <button
                 onClick={handleConfirm}
                 disabled={loading || token.length !== 6}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
+                className="btn-main flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                 Confirmer

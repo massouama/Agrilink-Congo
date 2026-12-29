@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      command:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOST: ${{ secrets.OVH_HOST }}
+      SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
+      KNOWN_HOSTS: ${{ secrets.OVH_KNOWN_HOSTS }}
+      COMMAND: ${{ inputs.command }}
+      REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Report missing configuration
+        if: env.HOST == '' || env.SSH_KEY == '' || env.KNOWN_HOSTS == ''
+        run: |
+          echo "::warning::Rien n'a été mis en ligne : secrets OVH_HOST, OVH_SSH_KEY ou OVH_KNOWN_HOSTS absents (voir deploy/README.md)."
+      - name: Release on the server
+        if: env.HOST != '' && env.SSH_KEY != '' && env.KNOWN_HOSTS != ''
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s %s\n' "$GITHUB_ACTOR" "$REGISTRY_TOKEN" |
+            ssh -i ~/.ssh/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "deploy@$HOST" "$COMMAND"

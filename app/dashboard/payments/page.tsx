@@ -7,6 +7,7 @@ import { CreditCard } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Paiements" };
 
@@ -170,13 +171,11 @@ async function PaymentListContent({ searchParams }: { searchParams: SearchParams
   );
 }
 
-export default function PaymentsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function PaymentsPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center">
-          <CreditCard className="w-5 h-5 text-purple-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Paiements</h1>
           <p className="text-sm text-gray-500">Historique de tous les paiements</p>
@@ -207,7 +206,7 @@ export default function PaymentsPage({ searchParams }: { searchParams: SearchPar
           </select>
           <button
             type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="btn-main px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

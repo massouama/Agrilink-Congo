@@ -4,9 +4,9 @@ import { InvoiceStatus } from "@prisma/client";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
 import { InvoiceFilters } from "@/components/invoices/invoice-filters";
 import { Card, CardContent } from "@/components/ui/card";
-import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Factures" };
 
@@ -120,13 +120,11 @@ async function InvoiceListContent({ searchParams }: { searchParams: SearchParams
   );
 }
 
-export default function InvoicesPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function InvoicesPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
-          <FileText className="w-5 h-5 text-green-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Toutes les factures</h1>
           <p className="text-sm text-gray-500">Gestion et suivi de vos factures</p>

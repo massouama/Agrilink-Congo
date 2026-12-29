@@ -1,15 +1,15 @@
 import { prisma } from "@/lib/prisma";
-import { buildInvoiceFilters, buildOrderFilters, buildDeliveryFilters } from "@/lib/permissions";
+import { buildInvoiceFilters, buildOrderFilters, } from "@/lib/permissions";
 import { InvoiceStatus, OrderStatus, DeliveryStatus } from "@prisma/client";
 import { InvoiceKPICards } from "@/components/invoices/invoice-kpi-cards";
 import { InvoiceTable } from "@/components/invoices/invoice-table";
 import { StatusBadge } from "@/components/status/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { PayoutStatus } from "@prisma/client";
-import { AlertTriangle, TrendingUp, Truck, CheckCircle, Clock, MapPin, ArrowRight, Wallet } from "lucide-react";
+import { ArrowRight, } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -101,11 +101,8 @@ async function TransporterDashboard({ userId }: { userId: string }) {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">En cours</p>
-              <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
-                <Truck className="w-4 h-4 text-blue-600" />
-              </div>
             </div>
-            <p className="text-3xl font-extrabold text-gray-900">{active}</p>
+            <p className="sign text-4xl text-gray-900">{active}</p>
             <p className="text-xs text-gray-400 mt-1">mission{active > 1 ? "s" : ""} active{active > 1 ? "s" : ""}</p>
           </CardContent>
         </Card>
@@ -113,11 +110,8 @@ async function TransporterDashboard({ userId }: { userId: string }) {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">Livrées</p>
-              <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
-                <CheckCircle className="w-4 h-4 text-green-600" />
-              </div>
             </div>
-            <p className="text-3xl font-extrabold text-gray-900">{delivered}</p>
+            <p className="sign text-4xl text-gray-900">{delivered}</p>
             <p className="text-xs text-gray-400 mt-1">livraison{delivered > 1 ? "s" : ""} effectuée{delivered > 1 ? "s" : ""}</p>
           </CardContent>
         </Card>
@@ -125,15 +119,12 @@ async function TransporterDashboard({ userId }: { userId: string }) {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">Gains totaux</p>
-              <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
-                <Wallet className="w-4 h-4 text-green-600" />
-              </div>
             </div>
-            <p className="text-xl font-extrabold text-gray-900">
+            <p className="sign text-2xl sm:text-3xl text-gray-900">
               {formatCurrency(totalEarnings)}
             </p>
             <Link href="/dashboard/earnings" className="text-xs text-green-600 hover:underline mt-1 block">
-              Voir mes gains →
+              Voir mes gains
             </Link>
           </CardContent>
         </Card>
@@ -141,11 +132,8 @@ async function TransporterDashboard({ userId }: { userId: string }) {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">À recevoir</p>
-              <div className="w-8 h-8 bg-yellow-50 rounded-lg flex items-center justify-center">
-                <Clock className="w-4 h-4 text-yellow-600" />
-              </div>
             </div>
-            <p className="text-xl font-extrabold text-gray-900">
+            <p className="sign text-2xl sm:text-3xl text-gray-900">
               {formatCurrency(pendingEarningsAmount)}
             </p>
             <p className="text-xs text-gray-400 mt-1">en attente de virement</p>
@@ -158,7 +146,6 @@ async function TransporterDashboard({ userId }: { userId: string }) {
         <Card className="border-yellow-200 bg-yellow-50/40">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-yellow-700 text-base">
-              <AlertTriangle className="w-4 h-4" />
               Nouvelles missions à accepter ({urgentDeliveries.length})
             </CardTitle>
           </CardHeader>
@@ -189,11 +176,10 @@ async function TransporterDashboard({ userId }: { userId: string }) {
       <Card>
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Truck className="w-4 h-4 text-blue-600" />
             Missions en cours
           </CardTitle>
           <Link href="/dashboard/deliveries" className="text-sm text-green-600 hover:text-green-700 font-medium">
-            Voir toutes →
+            Voir toutes
           </Link>
         </CardHeader>
         <CardContent className="p-0">
@@ -333,7 +319,7 @@ export default async function DashboardPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Tableau de bord</h1>
         <p className="text-gray-500 text-sm mt-1">
-          Bienvenue, {session.user.name} — Vue d'ensemble de vos activités
+          {session.user.name}
         </p>
       </div>
 
@@ -345,7 +331,6 @@ export default async function DashboardPage() {
         <Card className="border-red-200 bg-red-50/50">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-red-700">
-              <AlertTriangle className="w-5 h-5" />
               Action requise ({actionRequired.length})
             </CardTitle>
           </CardHeader>
@@ -358,7 +343,6 @@ export default async function DashboardPage() {
                   className="flex items-center justify-between p-3 bg-white rounded-lg border border-red-100 hover:border-red-300 transition-colors group"
                 >
                   <div className="flex items-center gap-3">
-                    <AlertTriangle className="w-4 h-4 text-red-500" />
                     <div>
                       <div className="font-medium text-gray-900 text-sm">{inv.invoiceNumber}</div>
                       <div className="text-xs text-gray-400">
@@ -383,14 +367,13 @@ export default async function DashboardPage() {
       <Card>
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-green-600" />
             Dernières factures
           </CardTitle>
           <Link
             href="/dashboard/invoices"
             className="text-sm text-green-600 hover:text-green-700 font-medium"
           >
-            Voir toutes →
+            Voir toutes
           </Link>
         </CardHeader>
         <CardContent className="p-0">

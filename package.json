@@ -11,19 +11,24 @@
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "db:demo": "tsx prisma/demo.ts",
+    "db:demo:clear": "tsx prisma/demo.ts --clear",
+    "db:admin": "tsx prisma/admin.ts",
     "db:studio": "prisma studio",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "test:smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
     "@prisma/client": "^6.1.0",
-    "@react-pdf/renderer": "^3.4.0",
+    "@react-pdf/renderer": "^4.0.0",
     "bcryptjs": "^2.4.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "lucide-react": "^0.469.0",
     "next": "^15.1.0",
-    "next-auth": "5.0.0-beta.28",
+    "next-auth": "^5.0.0-beta.32",
     "otplib": "^12.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -42,5 +47,8 @@
     "tailwindcss": "^4.0.6",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

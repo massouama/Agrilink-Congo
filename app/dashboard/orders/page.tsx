@@ -4,10 +4,11 @@ import { OrderStatus } from "@prisma/client";
 import { StatusBadge } from "@/components/status/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { ShoppingCart, Package } from "lucide-react";
+import { Package } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Commandes" };
 
@@ -177,13 +178,11 @@ async function OrderListContent({ searchParams }: { searchParams: SearchParams }
   );
 }
 
-export default function OrdersPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function OrdersPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
-          <ShoppingCart className="w-5 h-5 text-orange-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Commandes</h1>
           <p className="text-sm text-gray-500">Suivi de toutes les commandes</p>
@@ -214,7 +213,7 @@ export default function OrdersPage({ searchParams }: { searchParams: SearchParam
           </select>
           <button
             type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="btn-main px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

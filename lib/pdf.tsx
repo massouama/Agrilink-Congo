@@ -262,8 +262,8 @@ const styles = StyleSheet.create({
   },
 });
 
-function formatAmount(amount: number | string, currency = "XAF"): string {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount;
+function formatAmount(amount: number | string | { toString(): string }, currency = "XAF"): string {
+  const num = Number(amount.toString());
   return `${num.toLocaleString("fr-FR")} ${currency}`;
 }
 
@@ -278,12 +278,12 @@ interface InvoiceData {
   issuedAt: Date | string;
   dueAt: Date | string;
   currency: string;
-  subtotalAmount: number | string;
-  deliveryAmount: number | string;
-  platformCommissionAmount: number | string;
-  taxAmount: number | string;
-  totalAmount: number | string;
-  paidAmount: number | string;
+  subtotalAmount: number | string | { toString(): string };
+  deliveryAmount: number | string | { toString(): string };
+  platformCommissionAmount: number | string | { toString(): string };
+  taxAmount: number | string | { toString(): string };
+  totalAmount: number | string | { toString(): string };
+  paidAmount: number | string | { toString(): string };
   notes?: string | null;
   buyer: {
     name: string;
@@ -305,8 +305,8 @@ interface InvoiceData {
     orderNumber: string;
     items: Array<{
       quantity: number;
-      unitPrice: number | string;
-      total: number | string;
+      unitPrice: number | string | { toString(): string };
+      total: number | string | { toString(): string };
       product: { name: string; unit: string };
     }>;
   };

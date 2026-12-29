@@ -1,0 +1,41 @@
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+{$DOMAIN} {
+	import common
+	reverse_proxy app-prod:3000
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# Same application and accounts as the public site, opened on the dashboard.
+admin.{$DOMAIN} {
+	import common
+	header X-Robots-Tag "noindex, nofollow"
+	redir / /dashboard
+	reverse_proxy app-prod:3000
+}
+
+preprod.{$DOMAIN} {
+	import common
+	header X-Robots-Tag "noindex, nofollow"
+	# CinetPay cannot type a password: its notifications stay reachable.
+	@private not path /api/payments/webhook
+	basic_auth @private {
+		{$PREPROD_USER} {$PREPROD_HASH}
+	}
+	reverse_proxy app-preprod:3000
+}

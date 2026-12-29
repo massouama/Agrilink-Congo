@@ -126,8 +126,8 @@ function NavItemComponent({ item, userRole, userStatus }: NavItemComponentProps)
           className={cn(
             "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
             isActive
-              ? "bg-green-50 text-green-700"
-              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              ? "text-sun"
+              : "text-green-100 hover:bg-green-700 hover:text-white"
           )}
         >
           {item.icon}
@@ -139,7 +139,7 @@ function NavItemComponent({ item, userRole, userStatus }: NavItemComponentProps)
           )}
         </button>
         {open && (
-          <div className="mt-1 ml-4 pl-4 border-l border-gray-100 space-y-1">
+          <div className="mt-1 ml-4 pl-4 border-l border-green-700 space-y-1">
             {item.children.map((child) => (
               <NavItemComponent key={child.href} item={child} userRole={userRole} userStatus={userStatus} />
             ))}
@@ -160,8 +160,8 @@ function NavItemComponent({ item, userRole, userStatus }: NavItemComponentProps)
       className={cn(
         "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
         isActive
-          ? "bg-green-50 text-green-700 font-semibold"
-          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          ? "bg-sun text-ink font-semibold"
+          : "text-green-100 hover:bg-green-700 hover:text-white"
       )}
     >
       <span className="relative flex-shrink-0">
@@ -189,7 +189,14 @@ export function DashboardNav() {
   const { data: session } = useSession();
 
   return (
-    <nav className="space-y-1">
+    <nav
+      className="space-y-1"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) {
+          e.currentTarget.closest("details")?.removeAttribute("open");
+        }
+      }}
+    >
       {navItems.map((item) => (
         <NavItemComponent
           key={item.label}

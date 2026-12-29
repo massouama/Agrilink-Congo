@@ -2,10 +2,11 @@ import { prisma } from "@/lib/prisma";
 import { PayoutStatus } from "@prisma/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Wallet, Clock, CheckCircle, AlertTriangle, ArrowRight } from "lucide-react";
+import { Wallet, AlertTriangle, ArrowRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Mes gains" };
 
@@ -76,9 +77,6 @@ export default async function EarningsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
-          <Wallet className="w-5 h-5 text-green-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Mes gains</h1>
           <p className="text-sm text-gray-500">Suivi de vos rémunérations de livraison</p>
@@ -91,9 +89,6 @@ export default async function EarningsPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">Total gagné</p>
-              <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
-                <Wallet className="w-4 h-4 text-green-600" />
-              </div>
             </div>
             <p className="text-2xl font-extrabold text-gray-900">{formatCurrency(totalSum)}</p>
             <p className="text-xs text-gray-400 mt-1">depuis le début</p>
@@ -103,9 +98,6 @@ export default async function EarningsPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">En attente</p>
-              <div className="w-8 h-8 bg-yellow-50 rounded-lg flex items-center justify-center">
-                <Clock className="w-4 h-4 text-yellow-600" />
-              </div>
             </div>
             <p className="text-2xl font-extrabold text-gray-900">{formatCurrency(pendingSum)}</p>
             <p className="text-xs text-gray-400 mt-1">à recevoir</p>
@@ -115,9 +107,6 @@ export default async function EarningsPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-500">Versé</p>
-              <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
-                <CheckCircle className="w-4 h-4 text-green-600" />
-              </div>
             </div>
             <p className="text-2xl font-extrabold text-gray-900">{formatCurrency(paidSum)}</p>
             <p className="text-xs text-gray-400 mt-1">déjà reçu</p>
@@ -186,8 +175,8 @@ export default async function EarningsPage() {
                         {formatCurrency(Number(payout.amount), payout.currency)}
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${PAYOUT_STATUS_COLORS[payout.status]}`}>
-                          {PAYOUT_STATUS_LABELS[payout.status]}
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${PAYOUT_STATUS_COLORS[payout.status as PayoutStatus]}`}>
+                          {PAYOUT_STATUS_LABELS[payout.status as PayoutStatus]}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-gray-600">

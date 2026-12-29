@@ -9,6 +9,7 @@ import { UserActions } from "./user-actions";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Utilisateurs" };
 
@@ -207,7 +208,8 @@ async function UserListContent({ searchParams }: { searchParams: SearchParams })
   );
 }
 
-export default async function UsersPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function UsersPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const session = await auth();
   if (!session || !isAdmin(session)) {
     return (
@@ -222,9 +224,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center">
-          <Users className="w-5 h-5 text-red-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Utilisateurs</h1>
           <p className="text-sm text-gray-500">Gestion de tous les comptes utilisateurs</p>
@@ -267,7 +266,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
           </select>
           <button
             type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="btn-main px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ["@react-pdf/renderer"],
+  output: "standalone",
+  serverExternalPackages: ["@react-pdf/renderer"],
+  outputFileTracingIncludes: {
+    "/api/invoices/\\[id\\]/pdf": ["./node_modules/pdfkit/js/**/*"],
   },
   images: {
     remotePatterns: [

@@ -9,7 +9,6 @@ import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import {
   Download,
   ArrowLeft,
-  FileText,
   User,
   Package,
   CreditCard,
@@ -19,6 +18,7 @@ import {
 import Link from "next/link";
 import { InvoiceStatusActions } from "@/components/invoices/invoice-status-actions";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Détail facture" };
 
@@ -102,9 +102,6 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-green-600" />
-                </div>
                 <div>
                   <h1 className="text-xl font-bold text-gray-900 font-mono">
                     {invoice.invoiceNumber}
@@ -348,9 +345,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           <InvoiceStatusActions
             invoiceId={invoice.id}
             currentStatus={invoice.status}
-            sessionUserId={session.user.id}
             sessionUserRole={session.user.role}
-            buyerId={invoice.buyerId}
             producerId={invoice.producerId}
             remainingAmount={remaining}
             currency={invoice.currency}

@@ -1,0 +1,24 @@
+name: Mettre en production
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Vide : la version actuellement en pré-prod. Pour revenir en arrière : sha-…"
+        required: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/release.yml
+    with:
+      command: prod ${{ inputs.version }}
+    secrets: inherit

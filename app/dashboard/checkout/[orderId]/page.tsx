@@ -8,13 +8,13 @@ import {
   Package,
   Truck,
   MapPin,
-  User,
   FileText,
   ArrowLeft,
   CreditCard,
 } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Confirmation de commande" };
 
@@ -61,20 +61,20 @@ export default async function CheckoutPage({ params }: PageProps) {
   }
 
   // Parse delivery info from notes if present
-  let deliveryInfo: {
+  let deliveryInfo = null as {
     firstName?: string;
     lastName?: string;
     phone?: string;
     address?: string;
     city?: string;
-  } | null = null;
-  let billingInfo: {
+  } | null;
+  let billingInfo = null as {
     firstName?: string;
     lastName?: string;
     address?: string;
     city?: string;
     sameAsDelivery?: boolean;
-  } | null = null;
+  } | null;
 
   if (order.notes) {
     try {
@@ -163,7 +163,7 @@ export default async function CheckoutPage({ params }: PageProps) {
       </div>
 
       {/* Order details */}
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+      <div className="sheet overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Package className="w-5 h-5 text-green-600" />
@@ -174,9 +174,6 @@ export default async function CheckoutPage({ params }: PageProps) {
 
         {/* Producer */}
         <div className="px-6 py-3 border-b border-gray-50 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-            <User className="w-4 h-4 text-emerald-600" />
-          </div>
           <div>
             <p className="text-xs text-gray-400">Producteur</p>
             <p className="text-sm font-semibold text-gray-900">{order.producer.name}</p>
@@ -245,7 +242,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Delivery address */}
       {deliveryInfo && (
-        <div className="bg-white rounded-xl border border-gray-100 p-5">
+        <div className="sheet p-5">
           <div className="flex items-center gap-2.5 mb-4">
             <Truck className="w-5 h-5 text-blue-500" />
             <h3 className="font-semibold text-gray-900">Adresse de livraison</h3>
@@ -262,7 +259,7 @@ export default async function CheckoutPage({ params }: PageProps) {
             <div className="mt-4 pt-4 border-t border-gray-50">
               <div className="flex items-center gap-2 mb-2">
                 <FileText className="w-4 h-4 text-gray-400" />
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                <p className="text-xs font-semibold text-gray-400">
                   Adresse de facturation
                 </p>
               </div>
@@ -279,7 +276,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Invoice & Payment section */}
       {invoice && !isFullyPaid && (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="sheet overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-50 flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-amber-500" />
             <h3 className="font-bold text-gray-900">Facture {invoice.invoiceNumber}</h3>
@@ -293,7 +290,7 @@ export default async function CheckoutPage({ params }: PageProps) {
             <div className="px-6 py-4 border-b border-gray-50">
               <div className="flex items-center gap-2 mb-3">
                 <CreditCard className="w-4 h-4 text-gray-400" />
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                <p className="text-xs font-semibold text-gray-500">
                   Paiements effectués
                 </p>
               </div>
@@ -309,7 +306,7 @@ export default async function CheckoutPage({ params }: PageProps) {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-gray-900">
-                          {formatCurrency(Number(p.amount))} {invoice.currency}
+                          {formatCurrency(Number(p.amount))}
                         </p>
                         <p className="text-xs text-gray-400">
                           {p.paymentMethod}
@@ -335,6 +332,7 @@ export default async function CheckoutPage({ params }: PageProps) {
               remaining={remaining}
               currency={invoice.currency}
               orderNumber={order.orderNumber}
+              orderId={orderId}
             />
           </div>
         </div>
@@ -342,7 +340,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* Already paid */}
       {isFullyPaid && invoice && (
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="sheet overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-50 flex items-center gap-3">
             <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
             <div>
@@ -354,7 +352,7 @@ export default async function CheckoutPage({ params }: PageProps) {
           </div>
           {invoice.payments.length > 0 && (
             <div className="px-6 py-4">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+              <p className="text-xs font-semibold text-gray-500 mb-3">
                 Historique des paiements
               </p>
               <div className="space-y-2">
@@ -369,7 +367,7 @@ export default async function CheckoutPage({ params }: PageProps) {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-gray-900">
-                          {formatCurrency(Number(p.amount))} {invoice.currency}
+                          {formatCurrency(Number(p.amount))}
                         </p>
                         <p className="text-xs text-gray-400">
                           {p.paymentMethod}
@@ -390,7 +388,7 @@ export default async function CheckoutPage({ params }: PageProps) {
 
       {/* No invoice yet */}
       {!invoice && (
-        <div className="bg-white rounded-xl border border-gray-100 p-5 text-center">
+        <div className="sheet p-5 text-center">
           <Clock className="w-8 h-8 text-blue-400 mx-auto mb-3" />
           <p className="font-semibold text-gray-700">Facture en cours de préparation</p>
           <p className="text-sm text-gray-500 mt-1">

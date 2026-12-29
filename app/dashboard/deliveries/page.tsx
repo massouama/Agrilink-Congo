@@ -8,6 +8,7 @@ import { Truck } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Livraisons" };
 
@@ -176,13 +177,11 @@ async function DeliveryListContent({ searchParams }: { searchParams: SearchParam
   );
 }
 
-export default function DeliveriesPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function DeliveriesPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center">
-          <Truck className="w-5 h-5 text-blue-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Livraisons</h1>
           <p className="text-sm text-gray-500">Suivi et gestion des livraisons</p>
@@ -213,7 +212,7 @@ export default function DeliveriesPage({ searchParams }: { searchParams: SearchP
           </select>
           <button
             type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+            className="btn-main px-4 py-2 rounded-lg text-sm font-medium"
           >
             Filtrer
           </button>

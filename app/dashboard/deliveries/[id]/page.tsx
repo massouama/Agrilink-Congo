@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
-  Truck,
   MapPin,
   Package,
   User,
@@ -26,12 +25,12 @@ import Link from "next/link";
 // ─── Status config ─────────────────────────────────────────────────────────
 
 const STATUS_STEPS = [
-  { key: "ASSIGNED", label: "Mission assignée", icon: "📋" },
-  { key: "ACCEPTED", label: "Mission acceptée", icon: "✅" },
-  { key: "PICKUP_IN_PROGRESS", label: "Collecte en cours", icon: "🚗" },
-  { key: "COLLECTED", label: "Marchandise collectée", icon: "📦" },
-  { key: "ON_ROUTE", label: "En route", icon: "🛣️" },
-  { key: "DELIVERED", label: "Livré", icon: "🎉" },
+  { key: "ASSIGNED", label: "Mission assignée" },
+  { key: "ACCEPTED", label: "Mission acceptée" },
+  { key: "PICKUP_IN_PROGRESS", label: "Collecte en cours" },
+  { key: "COLLECTED", label: "Marchandise collectée" },
+  { key: "ON_ROUTE", label: "En route" },
+  { key: "DELIVERED", label: "Livré" },
 ];
 
 const TRANSPORTER_NEXT_ACTIONS: Record<
@@ -41,27 +40,27 @@ const TRANSPORTER_NEXT_ACTIONS: Record<
   ASSIGNED: {
     next: "ACCEPTED",
     label: "Accepter la mission",
-    color: "bg-blue-600 hover:bg-blue-700",
+    color: "btn-main",
   },
   ACCEPTED: {
     next: "PICKUP_IN_PROGRESS",
     label: "Démarrer la collecte",
-    color: "bg-orange-500 hover:bg-orange-600",
+    color: "btn-main",
   },
   PICKUP_IN_PROGRESS: {
     next: "COLLECTED",
     label: "Confirmer la collecte",
-    color: "bg-purple-600 hover:bg-purple-700",
+    color: "btn-main",
   },
   COLLECTED: {
     next: "ON_ROUTE",
     label: "Démarrer la livraison",
-    color: "bg-indigo-600 hover:bg-indigo-700",
+    color: "btn-main",
   },
   ON_ROUTE: {
     next: "DELIVERED",
     label: "Confirmer la livraison",
-    color: "bg-green-600 hover:bg-green-700",
+    color: "btn-main",
   },
 };
 
@@ -233,9 +232,6 @@ export default function DeliveryDetailPage() {
 
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-          <Truck className="w-5 h-5 text-blue-600" />
-        </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">
             Livraison — {delivery.order.orderNumber}
@@ -250,9 +246,9 @@ export default function DeliveryDetailPage() {
 
       {/* ─── ADMIN: ASSIGN TRANSPORTER ─────────────────────────────────── */}
       {isAdmin && (
-        <Card className="border-green-200 bg-green-50/40">
+        <Card className="border-ink">
           <CardContent className="p-5">
-            <p className="text-xs font-bold text-green-700 uppercase tracking-wide mb-3">
+            <p className="text-xs font-bold text-green-700 mb-3">
               Assignation du transporteur
             </p>
             {assignSuccess && (
@@ -276,7 +272,7 @@ export default function DeliveryDetailPage() {
               <button
                 onClick={assignTransporter}
                 disabled={assignLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
+                className="btn-main flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
               >
                 {assignLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -292,9 +288,9 @@ export default function DeliveryDetailPage() {
 
       {/* ─── TRANSPORTER ACTION PANEL ──────────────────────────────────── */}
       {canAct && !isTerminal && (
-        <Card className="border-blue-200 bg-blue-50/50">
+        <Card className="border-2 border-ink bg-sun">
           <CardContent className="p-5">
-            <p className="text-xs font-bold text-blue-600 uppercase tracking-wide mb-3">
+            <p className="font-semibold text-ink mb-3">
               Action requise
             </p>
 
@@ -345,44 +341,19 @@ export default function DeliveryDetailPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-0">
-              {STATUS_STEPS.map((step, i) => {
-                const done = i <= currentStepIndex;
-                const active = i === currentStepIndex;
-                const isLast = i === STATUS_STEPS.length - 1;
-                return (
-                  <div key={step.key} className="flex items-center flex-1 min-w-0">
-                    <div className="flex flex-col items-center">
-                      <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center text-base transition-all ${
-                          done
-                            ? active
-                              ? "bg-green-600 shadow-lg shadow-green-200 scale-110"
-                              : "bg-green-500"
-                            : "bg-gray-100"
-                        }`}
-                      >
-                        {step.icon}
-                      </div>
-                      <p
-                        className={`text-xs text-center mt-1.5 leading-tight max-w-[70px] ${
-                          active ? "font-bold text-green-700" : done ? "text-green-600" : "text-gray-400"
-                        }`}
-                      >
-                        {step.label}
-                      </p>
-                    </div>
-                    {!isLast && (
-                      <div
-                        className={`h-0.5 flex-1 mx-1 mb-5 rounded-full transition-colors ${
-                          i < currentStepIndex ? "bg-green-500" : "bg-gray-200"
-                        }`}
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <ol className="grid gap-x-1.5 gap-y-2 sm:grid-cols-6">
+              {STATUS_STEPS.map((step, i) => (
+                <li
+                  key={step.key}
+                  aria-current={i === currentStepIndex ? "step" : undefined}
+                  className={`border-l-8 py-1 pl-3 text-sm leading-tight sm:border-l-0 sm:border-t-8 sm:pl-0 sm:pt-2 ${
+                    i <= currentStepIndex ? "border-green-700 text-ink" : "border-gray-100 text-gray-500"
+                  } ${i === currentStepIndex ? "font-bold" : ""}`}
+                >
+                  {step.label}
+                </li>
+              ))}
+            </ol>
           </CardContent>
         </Card>
       )}
@@ -408,9 +379,9 @@ export default function DeliveryDetailPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="p-3 bg-orange-50 border border-orange-100 rounded-lg">
-              <p className="text-xs font-bold text-orange-600 uppercase tracking-wide mb-1">
-                📦 Point de collecte
+            <div className="p-3 border border-gray-200 rounded-lg">
+              <p className="text-xs font-bold text-gray-600 mb-1">
+                Point de collecte
               </p>
               <p className="text-sm text-gray-900 font-medium">
                 {delivery.pickupAddress ?? (
@@ -418,16 +389,16 @@ export default function DeliveryDetailPage() {
                 )}
               </p>
               {delivery.pickedUpAt && (
-                <p className="text-xs text-orange-600 mt-1 flex items-center gap-1">
+                <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
                   <CheckCircle className="w-3 h-3" />
                   Collecté le {formatDateTime(delivery.pickedUpAt)}
                 </p>
               )}
             </div>
 
-            <div className="p-3 bg-green-50 border border-green-100 rounded-lg">
-              <p className="text-xs font-bold text-green-600 uppercase tracking-wide mb-1">
-                🏠 Adresse de livraison
+            <div className="p-3 border border-gray-200 rounded-lg">
+              <p className="text-xs font-bold text-gray-600 mb-1">
+                Adresse de livraison
               </p>
               <p className="text-sm text-gray-900 font-medium">
                 {delivery.deliveryAddress ?? (
@@ -461,7 +432,7 @@ export default function DeliveryDetailPage() {
           <CardContent className="space-y-4">
             {/* Buyer */}
             <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">
+              <p className="text-xs font-bold text-gray-400 mb-2">
                 Client (destinataire)
               </p>
               <div className="space-y-1">
@@ -489,7 +460,7 @@ export default function DeliveryDetailPage() {
 
             {/* Producer */}
             <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">
+              <p className="text-xs font-bold text-gray-400 mb-2">
                 Producteur (expéditeur)
               </p>
               <div className="space-y-1">
@@ -565,7 +536,7 @@ export default function DeliveryDetailPage() {
       {delivery.notes && (
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Notes</p>
+            <p className="text-xs font-bold text-gray-400 mb-1">Notes</p>
             <p className="text-sm text-gray-700">{delivery.notes}</p>
           </CardContent>
         </Card>
