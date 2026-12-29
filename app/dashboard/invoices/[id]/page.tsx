@@ -345,9 +345,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           <InvoiceStatusActions
             invoiceId={invoice.id}
             currentStatus={invoice.status}
-            sessionUserId={session.user.id}
             sessionUserRole={session.user.role}
-            buyerId={invoice.buyerId}
             producerId={invoice.producerId}
             remainingAmount={remaining}
             currency={invoice.currency}

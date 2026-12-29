@@ -68,11 +68,10 @@ export function canChangeInvoiceStatus(
   return false;
 }
 
-export function canRegisterPayment(session: Session | null, invoice: { buyerId: string }): boolean {
-  if (!session?.user) return false;
-  if (isAdmin(session)) return true;
-  if (isBuyer(session) && invoice.buyerId === session.user.id) return true;
-  return false;
+// Cash, transfers and cheques count as paid only once the platform has received them.
+// Buyers pay online; CinetPay's webhook confirms those payments.
+export function canRegisterPayment(session: Session | null): boolean {
+  return !!session?.user && isAdmin(session);
 }
 
 // Build invoice filters based on user role

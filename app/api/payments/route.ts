@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Facture introuvable" }, { status: 404 });
   }
 
-  if (!canRegisterPayment(session, invoice)) {
+  if (!canRegisterPayment(session)) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
   }
 
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
       data: {
         invoiceId,
         orderId: invoice.orderId,
-        payerId: session.user.id,
+        payerId: invoice.buyerId,
         amount,
         currency: invoice.currency,
         paymentMethod,

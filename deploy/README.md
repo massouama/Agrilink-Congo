@@ -1,6 +1,6 @@
 # Agrilink sur OVH
 
-Un seul VPS (Ubuntu 24.04) fait tourner le site, la pré-prod et les bases de données.
+Un seul VPS (Ubuntu 24.04 ou 26.04) fait tourner le site, la pré-prod et les bases de données.
 
 | Adresse | Rôle |
 |---|---|

@@ -31,6 +31,21 @@ function deliveryAddressFromNotes(notes: string | null): string | null {
   }
 }
 
+/** Puts the goods reserved by an order back on sale. */
+export async function restoreStock(tx: Tx, orderId: string) {
+  const items = await tx.orderItem.findMany({
+    where: { orderId },
+    select: { productId: true, quantity: true },
+    orderBy: { productId: "asc" },
+  });
+  for (const { productId, quantity } of items) {
+    await tx.product.update({
+      where: { id: productId },
+      data: { stock: { increment: quantity } },
+    });
+  }
+}
+
 /** Issues the invoice on confirmation, opens the delivery once the goods are ready. */
 export async function applyOrderSideEffects(
   tx: Tx,

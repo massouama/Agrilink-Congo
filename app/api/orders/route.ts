@@ -20,6 +20,8 @@ const createOrderSchema = z.object({
   notes: z.string().optional(),
 });
 
+class OutOfStockError extends Error {}
+
 // POST /api/orders - Create a new order
 export async function POST(req: NextRequest) {
   const session = await auth();
@@ -97,6 +99,17 @@ export async function POST(req: NextRequest) {
   const totalAmount = subtotal + commission + deliveryFee;
 
   const order = await prisma.$transaction(async (tx) => {
+    // Reserve the goods; the stock condition stops two buyers taking the same ones.
+    // Sorted so that two simultaneous orders lock the products in the same order.
+    for (const item of [...items].sort((a, b) => a.productId.localeCompare(b.productId))) {
+      const { count } = await tx.product.updateMany({
+        where: { id: item.productId, stock: { gte: item.quantity } },
+        data: { stock: { decrement: item.quantity } },
+      });
+      // Throwing rolls back the products already reserved above.
+      if (count === 0) throw new OutOfStockError();
+    }
+
     const created = await tx.order.create({
       data: {
         orderNumber: generateOrderNumber(),
@@ -132,7 +145,17 @@ export async function POST(req: NextRequest) {
     });
 
     return created;
+  }).catch((error) => {
+    if (error instanceof OutOfStockError) return null;
+    throw error;
   });
+
+  if (!order) {
+    return NextResponse.json(
+      { error: "Un produit vient d'être vendu et le stock ne suffit plus. Actualisez la page." },
+      { status: 409 }
+    );
+  }
 
   // Send confirmation email (non-blocking — failure must not break the response)
   let deliveryInfo: { firstName?: string; lastName?: string; phone?: string; address?: string; city?: string } | undefined;

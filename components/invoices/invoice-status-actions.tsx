@@ -40,9 +40,7 @@ const PAYMENT_METHODS = [
 interface InvoiceStatusActionsProps {
   invoiceId: string;
   currentStatus: string;
-  sessionUserId: string;
   sessionUserRole: string;
-  buyerId: string;
   producerId: string;
   remainingAmount: number;
   currency: string;
@@ -51,9 +49,7 @@ interface InvoiceStatusActionsProps {
 export function InvoiceStatusActions({
   invoiceId,
   currentStatus,
-  sessionUserId,
   sessionUserRole,
-  buyerId,
   producerId,
   remainingAmount,
   currency,
@@ -74,9 +70,8 @@ export function InvoiceStatusActions({
   const [transactionRef, setTransactionRef] = useState("");
 
   const isAdmin = sessionUserRole === "ADMIN";
-  const isBuyer = sessionUserRole === "BUYER" && sessionUserId === buyerId;
   const canChangeStatus = isAdmin;
-  const canPay = (isAdmin || isBuyer) && remainingAmount > 0 &&
+  const canPay = isAdmin && remainingAmount > 0 &&
     !["PAID", "CANCELLED", "REFUNDED"].includes(currentStatus);
 
   const availableTransitions = INVOICE_TRANSITIONS[currentStatus as InvoiceStatus] ?? [];

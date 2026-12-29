@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/permissions";
-import { applyOrderSideEffects } from "@/lib/order-fulfilment";
+import { applyOrderSideEffects, restoreStock } from "@/lib/order-fulfilment";
 import { isValidOrderTransition } from "@/lib/status-transitions";
 import { OrderStatus, EntityType } from "@prisma/client";
 import { z } from "zod";
@@ -55,10 +55,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    const o = await tx.order.update({
-      where: { id },
+    // Conditional on the status read above, so a double click cannot apply twice.
+    const { count } = await tx.order.updateMany({
+      where: { id, status: currentStatus },
       data: { status: newStatus },
     });
+    if (count === 0) return null;
+    const o = await tx.order.findUniqueOrThrow({ where: { id } });
 
     await tx.statusHistory.create({
       data: {
@@ -72,9 +75,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     });
 
     await applyOrderSideEffects(tx, id, newStatus, session.user.id);
+    // A disputed order has already left the farm: its goods do not go back on sale.
+    if (newStatus === "CANCELLED" && currentStatus !== "DISPUTED") await restoreStock(tx, id);
 
     return o;
   });
+
+  if (!updated) {
+    return NextResponse.json(
+      { error: "Le statut de la commande vient de changer. Actualisez la page." },
+      { status: 409 }
+    );
+  }
 
   return NextResponse.json({ order: updated });
 }
