@@ -13,6 +13,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:demo": "tsx prisma/demo.ts",
     "db:demo:clear": "tsx prisma/demo.ts --clear",
+    "db:admin": "tsx prisma/admin.ts",
     "db:studio": "prisma studio",
     "db:migrate": "prisma migrate dev",
     "test:smoke": "node scripts/smoke.mjs"

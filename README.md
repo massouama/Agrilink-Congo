@@ -13,23 +13,13 @@ npm run db:seed             # comptes de test, jamais sur la base de production
 npm run dev
 ```
 
-## CI/CD (GitHub Actions)
+## Mise en ligne
 
 - **CI** : à chaque push sur une branche, vérifie les types, compile, puis se connecte avec chaque rôle et ouvre les pages.
-- **Deploy** : à chaque push sur `main`, rejoue la CI, publie l'image `ghcr.io/massouama/agrilink-congo`, met à jour le schéma de la base et prévient l'hébergeur.
+- **Pré-production** : chaque push sur `main` rejoue la CI, puis met la pré-prod à jour.
+- **Production** : bouton *Run workflow* dans *Actions → Mettre en production*. Met en ligne exactement la version présente en pré-prod.
 
-GitHub stocke et publie l'image, mais n'exécute pas le site : il faut un hébergeur capable de lancer une image Docker (Render, Railway, un VPS…).
-
-Secrets à créer dans *Settings → Secrets and variables → Actions* :
-
-| Secret | Valeur |
-|---|---|
-| `DATABASE_URL` | URL de la base de production |
-| `DEPLOY_HOOK_URL` | URL de déploiement fournie par l'hébergeur |
-
-Sans ces secrets, l'image est publiée mais rien n'est mis en ligne.
-
-Variables à définir chez l'hébergeur : `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `CINETPAY_API_KEY`, `CINETPAY_SITE_ID`.
+Installation du serveur, adresses, sauvegardes et retour en arrière : [deploy/README.md](deploy/README.md).
 
 ## Données de démonstration
 
